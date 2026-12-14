@@ -1,0 +1,2 @@
+create index if not exists analysis_runs_indicator_id_idx on public.analysis_runs (indicator_id);
+create index if not exists source_records_investigation_id_idx on public.source_records (investigation_id);
