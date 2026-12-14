@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
 import { BookOpen, Compass, Database, FileText, Signal, ArrowUpRight } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
@@ -43,7 +44,7 @@ export default function InvestigationCenter({ session, busy, setBusy, setNotice 
     return () => { active = false }
   }, [selected?.id])
 
-  async function createCase(event: React.FormEvent) {
+  async function createCase(event: FormEvent) {
     event.preventDefault()
     if (!supabase || !title.trim()) return
     setBusy(true); setNotice('')
