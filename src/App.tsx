@@ -1,0 +1,119 @@
+import { useEffect, useMemo, useState } from 'react'
+import type { FormEvent } from 'react'
+import { Activity, AlertTriangle, ArrowUpRight, Bell, BookOpen, ChevronDown, CircleHelp, Compass, Database, Globe2, Languages, LayoutDashboard, Link2, LockKeyhole, LogOut, MapPinned, Menu, Search, ShieldCheck, ShieldAlert, Signal, SlidersHorizontal, Sparkles, UserRound, X } from 'lucide-react'
+import { isSupabaseConfigured, supabase } from './lib/supabase'
+
+type Language = 'ar' | 'fr' | 'en'
+type Tab = 'overview' | 'investigations' | 'sources' | 'map'
+const copy = {
+  en: { overview:'Overview', investigations:'Investigations', sources:'Open sources', map:'Geo overview', search:'Search public sources or analyze a domain…', analyze:'Analyze', welcome:'Good evening', subtitle:'Your public-source research workspace', cases:'Active investigations', indicators:'Tracked indicators', alerts:'Risk alerts', sourcesCount:'Sources collected', quick:'Quick analysis', quickSub:'Assess a public website or domain', recent:'Recent activity', recentSub:'Your latest workspace updates', mapTitle:'Geographic overview', mapSub:'Location data is approximate and source-dependent.', disclaimer:'Risk labels are preliminary signals, not proof of malicious activity.', signIn:'Sign in', signUp:'Create account', email:'Email address', password:'Password', authNote:'Connect Supabase using .env.local to enable accounts and saved investigations.', demo:'Preview mode', noResults:'No saved investigations yet. Connect your workspace to begin.', analyzeHint:'Enter a public domain or URL to create an analysis record.', profile:'Workspace', settings:'Settings', menu:'Navigation', publicOnly:'Public sources only' },
+  fr: { overview:'Vue générale', investigations:'Enquêtes', sources:'Sources ouvertes', map:'Vue géographique', search:'Rechercher des sources publiques ou analyser un domaine…', analyze:'Analyser', welcome:'Bonsoir', subtitle:'Votre espace de recherche en sources ouvertes', cases:'Enquêtes actives', indicators:'Indicateurs suivis', alerts:'Alertes de risque', sourcesCount:'Sources collectées', quick:'Analyse rapide', quickSub:'Évaluer un site ou domaine public', recent:'Activité récente', recentSub:'Dernières mises à jour', mapTitle:'Vue géographique', mapSub:'Les données de localisation sont approximatives et dépendent des sources.', disclaimer:'Les niveaux de risque sont des signaux préliminaires, pas une preuve d’activité malveillante.', signIn:'Connexion', signUp:'Créer un compte', email:'Adresse e-mail', password:'Mot de passe', authNote:'Configurez Supabase dans .env.local pour activer les comptes et les enquêtes enregistrées.', demo:'Mode aperçu', noResults:'Aucune enquête enregistrée. Connectez votre espace pour commencer.', analyzeHint:'Saisissez un domaine ou une URL publique pour créer une analyse.', profile:'Espace', settings:'Paramètres', menu:'Navigation', publicOnly:'Sources publiques uniquement' },
+  ar: { overview:'نظرة عامة', investigations:'التحقيقات', sources:'المصادر المفتوحة', map:'العرض الجغرافي', search:'ابحث في المصادر العامة أو حلّل نطاقاً…', analyze:'تحليل', welcome:'مساء الخير', subtitle:'مساحة عملك للبحث في المصادر المفتوحة', cases:'التحقيقات النشطة', indicators:'المؤشرات المتابعة', alerts:'تنبيهات المخاطر', sourcesCount:'المصادر المجمعة', quick:'تحليل سريع', quickSub:'تقييم موقع أو نطاق عام', recent:'النشاط الأخير', recentSub:'آخر تحديثات مساحة العمل', mapTitle:'العرض الجغرافي', mapSub:'بيانات الموقع تقريبية وتعتمد على المصدر.', disclaimer:'تصنيفات المخاطر مؤشرات أولية وليست دليلاً على نشاط ضار.', signIn:'تسجيل الدخول', signUp:'إنشاء حساب', email:'البريد الإلكتروني', password:'كلمة المرور', authNote:'اربط Supabase عبر ملف .env.local لتفعيل الحسابات وحفظ التحقيقات.', demo:'وضع المعاينة', noResults:'لا توجد تحقيقات محفوظة بعد. اربط مساحة العمل للبدء.', analyzeHint:'أدخل نطاقاً أو رابطاً عاماً لإنشاء سجل تحليل.', profile:'مساحة العمل', settings:'الإعدادات', menu:'التنقل', publicOnly:'المصادر العامة فقط' },
+}
+const nav: { id: Tab; icon: typeof LayoutDashboard; key: 'overview'|'investigations'|'sources'|'map' }[] = [
+  { id:'overview', icon:LayoutDashboard, key:'overview' },
+  { id:'investigations', icon:Compass, key:'investigations' },
+  { id:'sources', icon:BookOpen, key:'sources' },
+  { id:'map', icon:MapPinned, key:'map' },
+]
+const metrics = [
+  { key:'cases', value:'08', delta:'+2 this week', icon:Compass, tone:'blue' },
+  { key:'indicators', value:'124', delta:'+18 this week', icon:Signal, tone:'violet' },
+  { key:'alerts', value:'03', delta:'1 requires review', icon:ShieldAlert, tone:'amber' },
+  { key:'sourcesCount', value:'56', delta:'Across 6 investigations', icon:Database, tone:'teal' },
+]
+function App() {
+  const [language, setLanguage] = useState<Language>('ar')
+  const [tab, setTab] = useState<Tab>('overview')
+  const [query, setQuery] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState('')
+  const [session, setSession] = useState<any>(null)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [authMode, setAuthMode] = useState<'signin'|'signup'>('signin')
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const t = copy[language]
+  const rtl = language === 'ar'
+
+  useEffect(() => {
+    if (!supabase) return
+    supabase.auth.getSession().then(({ data }) => setSession(data.session))
+    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next))
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  const pageTitle = useMemo(() => t[tab], [tab, t])
+
+  async function authenticate(event: FormEvent) {
+    event.preventDefault()
+    if (!supabase) return
+    setBusy(true); setNotice('')
+    const result = authMode === 'signup'
+      ? await supabase.auth.signUp({ email, password })
+      : await supabase.auth.signInWithPassword({ email, password })
+    setBusy(false)
+    setNotice(result.error?.message ?? (authMode === 'signup' ? 'Check your email to confirm your account.' : 'Signed in successfully.'))
+  }
+
+  async function analyze(event: FormEvent) {
+    event.preventDefault()
+    const value = query.trim()
+    if (!value) return
+    if (!supabase || !session?.user) {
+      setNotice('Preview only: connect Supabase and sign in to save analyses. No live reputation lookup has been performed.')
+      return
+    }
+    setBusy(true); setNotice('')
+    const { error } = await supabase.from('analysis_runs').insert({
+      owner_id: session.user.id, input_value: value, analysis_type: 'domain_reputation',
+      status: 'queued', result: { note: 'Queued for an authorized reputation provider.' },
+    })
+    setBusy(false)
+    setNotice(error ? error.message : 'Analysis request saved. A reputation provider must be configured to return live results.')
+    if (!error) setQuery('')
+  }
+
+  async function logout() { await supabase?.auth.signOut() }
+
+  if (isSupabaseConfigured && !session) return (
+    <main className="auth-shell" dir={rtl ? 'rtl' : 'ltr'}>
+      <section className="auth-art">
+        <div className="brand"><span className="brand-mark"><Globe2 size={23}/></span><span>ATLAS<span className="brand-light"> INTELLIGENCE</span></span></div>
+        <div className="auth-copy"><div className="eyebrow"><ShieldCheck size={14}/> OPEN-SOURCE INTELLIGENCE WORKSPACE</div><h1>Clarity from<br/><em>open information.</em></h1><p>Research public sources, organize investigations, and assess digital exposure in one secure workspace.</p></div>
+        <div className="auth-foot"><span>OSINT • RESEARCH • DIGITAL RISK</span><span>v0.1.0</span></div>
+      </section>
+      <section className="auth-panel"><div className="language-switch"><Languages size={16}/>{(['ar','fr','en'] as Language[]).map(l=><button className={language===l?'selected':''} onClick={()=>setLanguage(l)} key={l}>{l.toUpperCase()}</button>)}</div><form className="auth-card" onSubmit={authenticate}><div className="auth-icon"><LockKeyhole/></div><h2>{authMode==='signin'?t.signIn:t.signUp}</h2><p>{t.authNote}</p><label>{t.email}<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label><label>{t.password}<input type="password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="••••••••"/></label><button className="primary wide" disabled={busy}>{busy?'…':authMode==='signin'?t.signIn:t.signUp}<ArrowUpRight size={16}/></button>{notice&&<div className="notice">{notice}</div>}<button type="button" className="text-button" onClick={()=>setAuthMode(authMode==='signin'?'signup':'signin')}>{authMode==='signin'?t.signUp:t.signIn}</button></form><div className="auth-bottom">Protected workspace · Your investigations remain private</div></section>
+    </main>
+  )
+
+  return (
+    <div className="app-shell" dir={rtl?'rtl':'ltr'}>
+      <aside className={mobileOpen?'sidebar open':'sidebar'}>
+        <div className="brand"><span className="brand-mark"><Globe2 size={22}/></span><span>ATLAS<span className="brand-light"> INTELLIGENCE</span></span><button className="mobile-close" onClick={()=>setMobileOpen(false)}><X/></button></div>
+        <div className="workspace-label">{t.profile}<ChevronDown size={14}/></div>
+        <div className="workspace-card"><div className="workspace-avatar">A</div><div><b>Atlas Workspace</b><small>{session?.user?.email ?? t.demo}</small></div><ChevronDown size={15}/></div>
+        <div className="nav-caption">{t.menu}</div>
+        <nav>{nav.map(item=>{const Icon=item.icon;return <button key={item.id} className={tab===item.id?'nav-item active':'nav-item'} onClick={()=>{setTab(item.id);setMobileOpen(false)}}><Icon size={18}/><span>{t[item.key]}</span>{item.id==='investigations'&&<small>08</small>}</button>})}</nav>
+        <div className="sidebar-bottom"><div className="secure-card"><ShieldCheck size={18}/><b>Privacy first</b><p>Private workspaces with owner-scoped access controls.</p><span><span className="status-dot"/> RLS protection enabled in schema</span></div><button className="nav-item"><CircleHelp size={18}/><span>Help & documentation</span></button>{session&&<button className="nav-item" onClick={logout}><LogOut size={18}/><span>Sign out</span></button>}</div>
+      </aside>
+      {mobileOpen&&<button className="scrim" onClick={()=>setMobileOpen(false)} aria-label="Close navigation"/>}
+      <main className="main">
+        <header className="topbar"><div className="top-left"><button className="mobile-menu" onClick={()=>setMobileOpen(true)}><Menu/></button><div className="breadcrumb">Workspace <span>/</span> <b>{pageTitle}</b></div></div><div className="top-actions"><span className="live-pill"><span className="status-dot"/> {t.publicOnly}</span><div className="language-switch compact"><Languages size={15}/>{(['ar','fr','en'] as Language[]).map(l=><button className={language===l?'selected':''} onClick={()=>setLanguage(l)} key={l}>{l.toUpperCase()}</button>)}</div><button className="icon-button" aria-label="Notifications"><Bell size={18}/><i/></button><div className="user-avatar"><UserRound size={17}/></div></div></header>
+        <div className="content">
+          <div className="page-heading"><div><div className="eyebrow"><Sparkles size={14}/> INTELLIGENCE OVERVIEW</div><h1>{t.welcome}</h1><p>{t.subtitle}</p></div><div className="date-chip"><Activity size={15}/> {new Intl.DateTimeFormat(language==='ar'?'ar-DZ':language==='fr'?'fr-FR':'en-US',{dateStyle:'medium'}).format(new Date())}</div></div>
+          {tab==='overview'&&<>
+            <section className="metric-grid">{metrics.map(m=>{const Icon=m.icon;return <article className="metric-card" key={m.key}><div className="metric-top"><span>{t[m.key as keyof typeof t]}</span><i className={'metric-icon '+m.tone}><Icon size={18}/></i></div><div className="metric-value">{m.value}</div><div className="metric-delta"><span/> {m.delta}</div></article>})}</section>
+            <section className="analysis-panel"><div className="panel-glow"/><div className="analysis-intro"><div className="analysis-icon"><Search size={20}/></div><div><h2>{t.quick}</h2><p>{t.quickSub}</p></div><span className="beta-tag">BETA</span></div><form className="analysis-form" onSubmit={analyze}><div className="search-field"><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.search}/><kbd>URL / DOMAIN</kbd></div><button className="primary" disabled={busy}>{busy?'…':t.analyze}<ArrowUpRight size={17}/></button></form><div className="analysis-foot"><span><ShieldCheck size={14}/> {t.publicOnly}</span><span><LockKeyhole size={13}/> Secure workspace</span><span><SlidersHorizontal size={14}/> Reputation checks require provider setup</span></div>{notice&&<div className="notice">{notice}</div>}</section>
+            <section className="lower-grid"><article className="panel activity-panel"><div className="section-head"><div><h2>{t.recent}</h2><p>{t.recentSub}</p></div><button className="subtle-button">{t.investigations} <ArrowUpRight size={14}/></button></div><div className="empty-state"><div className="empty-icon"><Database size={22}/></div><b>{t.noResults}</b><span>Connect a provider to enrich public-source records.</span></div></article><article className="panel map-panel"><div className="section-head"><div><h2>{t.mapTitle}</h2><p>{t.mapSub}</p></div><MapPinned size={19}/></div><div className="map-art"><div className="map-grid"/><div className="continent continent-one"/><div className="continent continent-two"/><div className="continent continent-three"/><span className="map-point point-one"/><span className="map-point point-two"/><span className="map-point point-three"/><div className="map-center"><Globe2 size={30}/><span>GLOBAL VIEW</span></div></div><div className="map-legend"><span><i/> Public-source references</span><span>Illustrative map · no live location feed</span></div></article></section>
+          </>}
+          {tab==='investigations'&&<section className="panel empty-page"><div className="empty-icon"><Compass size={25}/></div><h2>{t.investigations}</h2><p>{t.noResults}</p></section>}
+          {tab==='sources'&&<section className="panel empty-page"><div className="empty-icon"><BookOpen size={25}/></div><h2>{t.sources}</h2><p>Save public articles, official releases, and reference links to an investigation.</p></section>}
+          {tab==='map'&&<section className="panel map-expanded"><div className="section-head"><div><h2>{t.mapTitle}</h2><p>{t.mapSub}</p></div><Globe2/></div><div className="map-art large"><div className="map-grid"/><div className="continent continent-one"/><div className="continent continent-two"/><div className="continent continent-three"/><span className="map-point point-one"/><span className="map-point point-two"/><span className="map-point point-three"/><div className="map-center"><Globe2 size={42}/><span>GLOBAL VIEW</span></div></div><p className="map-note"><AlertTriangle size={15}/> {t.disclaimer}</p></section>}
+          <footer className="footer"><span>© 2026 ATLAS INTELLIGENCE</span><span><ShieldCheck size={13}/> {t.disclaimer}</span><a href="https://github.com/skynetworld2027-crypto/ATLAS-INTELLIGENCE" target="_blank" rel="noreferrer">Repository <ArrowUpRight size={12}/></a></footer>
+        </div>
+      </main>
+    </div>
+  )
+}
+export default App
