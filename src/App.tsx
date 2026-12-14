@@ -29,6 +29,7 @@ function App() {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [session, setSession] = useState<any>(null)
+  const [stats, setStats] = useState({ cases: 0, indicators: 0, alerts: 0, sourcesCount: 0 })
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [authMode, setAuthMode] = useState<'signin'|'signup'>('signin')
@@ -44,6 +45,30 @@ function App() {
   }, [])
 
   const pageTitle = useMemo(() => t[tab], [tab, t])
+
+  useEffect(() => {
+    if (!supabase || !session?.user) {
+      setStats({ cases: 0, indicators: 0, alerts: 0, sourcesCount: 0 })
+      return
+    }
+    let active = true
+    async function loadStats() {
+      const [cases, indicators, alerts, sources] = await Promise.all([
+        supabase!.from('investigations').select('id', { count: 'exact', head: true }),
+        supabase!.from('indicators').select('id', { count: 'exact', head: true }),
+        supabase!.from('indicators').select('id', { count: 'exact', head: true }).in('risk_level', ['high', 'critical']),
+        supabase!.from('source_records').select('id', { count: 'exact', head: true }),
+      ])
+      if (active) setStats({
+        cases: cases.count ?? 0,
+        indicators: indicators.count ?? 0,
+        alerts: alerts.count ?? 0,
+        sourcesCount: sources.count ?? 0,
+      })
+    }
+    void loadStats()
+    return () => { active = false }
+  }, [session])
 
   async function authenticate(event: FormEvent) {
     event.preventDefault()
@@ -103,7 +128,7 @@ function App() {
         <div className="content">
           <div className="page-heading"><div><div className="eyebrow"><Sparkles size={14}/> INTELLIGENCE OVERVIEW</div><h1>{t.welcome}</h1><p>{t.subtitle}</p></div><div className="date-chip"><Activity size={15}/> {new Intl.DateTimeFormat(language==='ar'?'ar-DZ':language==='fr'?'fr-FR':'en-US',{dateStyle:'medium'}).format(new Date())}</div></div>
           {tab==='overview'&&<>
-            <section className="metric-grid">{metrics.map(m=>{const Icon=m.icon;return <article className="metric-card" key={m.key}><div className="metric-top"><span>{t[m.key as keyof typeof t]}</span><i className={'metric-icon '+m.tone}><Icon size={18}/></i></div><div className="metric-value">{m.value}</div><div className="metric-delta"><span/> {m.delta}</div></article>})}</section>
+            <section className="metric-grid">{metrics.map(m=>{const Icon=m.icon;return <article className="metric-card" key={m.key}><div className="metric-top"><span>{t[m.key as keyof typeof t]}</span><i className={'metric-icon '+m.tone}><Icon size={18}/></i></div><div className="metric-value">{stats[m.key as keyof typeof stats].toString().padStart(2, '0')}</div><div className="metric-delta">Live count from your private workspace</div></article>})}</section>
             <section className="analysis-panel"><div className="panel-glow"/><div className="analysis-intro"><div className="analysis-icon"><Search size={20}/></div><div><h2>{t.quick}</h2><p>{t.quickSub}</p></div><span className="beta-tag">BETA</span></div><form className="analysis-form" onSubmit={analyze}><div className="search-field"><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.search}/><kbd>URL / DOMAIN</kbd></div><button className="primary" disabled={busy}>{busy?'…':t.analyze}<ArrowUpRight size={17}/></button></form><div className="analysis-foot"><span><ShieldCheck size={14}/> {t.publicOnly}</span><span><LockKeyhole size={13}/> Secure workspace</span><span><SlidersHorizontal size={14}/> Reputation checks require provider setup</span></div>{notice&&<div className="notice">{notice}</div>}</section>
             <section className="lower-grid"><article className="panel activity-panel"><div className="section-head"><div><h2>{t.recent}</h2><p>{t.recentSub}</p></div><button className="subtle-button">{t.investigations} <ArrowUpRight size={14}/></button></div><div className="empty-state"><div className="empty-icon"><Database size={22}/></div><b>{t.noResults}</b><span>Connect a provider to enrich public-source records.</span></div></article><article className="panel map-panel"><div className="section-head"><div><h2>{t.mapTitle}</h2><p>{t.mapSub}</p></div><MapPinned size={19}/></div><div className="map-art"><div className="map-grid"/><div className="continent continent-one"/><div className="continent continent-two"/><div className="continent continent-three"/><span className="map-point point-one"/><span className="map-point point-two"/><span className="map-point point-three"/><div className="map-center"><Globe2 size={30}/><span>GLOBAL VIEW</span></div></div><div className="map-legend"><span><i/> Public-source references</span><span>Illustrative map · no live location feed</span></div></article></section>
           </>}
