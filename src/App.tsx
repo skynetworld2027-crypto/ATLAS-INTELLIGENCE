@@ -28,6 +28,7 @@ function App() {
   const [query, setQuery] = useState('')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
+  const [analysisResult, setAnalysisResult] = useState<any>(null)
   const [session, setSession] = useState<any>(null)
   const [stats, setStats] = useState({ cases: 0, indicators: 0, alerts: 0, sourcesCount: 0 })
   const [email, setEmail] = useState('')
@@ -86,17 +87,23 @@ function App() {
     const value = query.trim()
     if (!value) return
     if (!supabase || !session?.user) {
-      setNotice('Preview only: connect Supabase and sign in to save analyses. No live reputation lookup has been performed.')
+      setNotice('Please connect Supabase and sign in before running an analysis.')
       return
     }
-    setBusy(true); setNotice('')
-    const { error } = await supabase.from('analysis_runs').insert({
-      owner_id: session.user.id, input_value: value, analysis_type: 'domain_reputation',
-      status: 'queued', result: { note: 'Queued for an authorized reputation provider.' },
-    })
+    setBusy(true); setNotice(''); setAnalysisResult(null)
+    const { data, error } = await supabase.functions.invoke('analyze-url', { body: { url: value } })
     setBusy(false)
-    setNotice(error ? error.message : 'Analysis request saved. A reputation provider must be configured to return live results.')
-    if (!error) setQuery('')
+    if (error) {
+      setNotice(error.message || 'The analysis service could not be reached.')
+      return
+    }
+    if (!data?.ok) {
+      setNotice(data?.error || 'The analysis could not be completed.')
+      return
+    }
+    setAnalysisResult(data.result)
+    setNotice('Passive analysis completed and saved to your workspace.')
+    setQuery('')
   }
 
   async function logout() { await supabase?.auth.signOut() }
@@ -108,7 +115,7 @@ function App() {
         <div className="auth-copy"><div className="eyebrow"><ShieldCheck size={14}/> OPEN-SOURCE INTELLIGENCE WORKSPACE</div><h1>Clarity from<br/><em>open information.</em></h1><p>Research public sources, organize investigations, and assess digital exposure in one secure workspace.</p></div>
         <div className="auth-foot"><span>OSINT • RESEARCH • DIGITAL RISK</span><span>v0.1.0</span></div>
       </section>
-      <section className="auth-panel"><div className="language-switch"><Languages size={16}/>{(['ar','fr','en'] as Language[]).map(l=><button className={language===l?'selected':''} onClick={()=>setLanguage(l)} key={l}>{l.toUpperCase()}</button>)}</div><form className="auth-card" onSubmit={authenticate}><div className="auth-icon"><LockKeyhole/></div><h2>{authMode==='signin'?t.signIn:t.signUp}</h2><p>{t.authNote}</p><label>{t.email}<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label><label>{t.password}<input type="password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="••••••••"/></label><button className="primary wide" disabled={busy}>{busy?'…':authMode==='signin'?t.signIn:t.signUp}<ArrowUpRight size={16}/></button>{notice&&<div className="notice">{notice}</div>}<button type="button" className="text-button" onClick={()=>setAuthMode(authMode==='signin'?'signup':'signin')}>{authMode==='signin'?t.signUp:t.signIn}</button></form><div className="auth-bottom">Protected workspace · Your investigations remain private</div></section>
+      <section className="auth-panel"><div className="language-switch"><Languages size={16}/>{(['ar','fr','en'] as Language[]).map(l=><button className={language===l?'selected':''} onClick={()=>setLanguage(l)} key={l}>{l.toUpperCase()}</button>)}</div><form className="auth-card" onSubmit={authenticate}><div className="auth-icon"><LockKeyhole/></div><h2>{authMode==='signin'?t.signIn:t.signUp}</h2><p>{t.authNote}</p><label>{t.email}<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label><label>{t.password}<input type="password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)} placeholder="••••••••"/></label><button className="primary wide" disabled={busy}>{busy?'…':authMode==='signin'?t.signIn:t.signUp}<ArrowUpRight size={16}/></button>{notice&&<div className="notice">{notice}</div>}{analysisResult&&<div className="analysis-result"><div className="result-heading"><b>Analysis result</b><span className={'risk-pill '+analysisResult.risk_level}>{analysisResult.risk_level?.toUpperCase()}</span></div><div className="result-host">{analysisResult.normalized_host}</div><div className="result-meta">Heuristic score: {analysisResult.heuristic_score}/100 · {analysisResult.dns?.A?.length ?? 0} IPv4 · {analysisResult.dns?.AAAA?.length ?? 0} IPv6</div>{analysisResult.signals?.length>0?<ul>{analysisResult.signals.map((s:any)=><li key={s.code}><b>{s.code}</b> — {s.detail}</li>)}</ul>:<p>No heuristic warning signals were identified by this limited check.</p>}<small>{analysisResult.limitations?.join(' ')}</small></div>}<button type="button" className="text-button" onClick={()=>setAuthMode(authMode==='signin'?'signup':'signin')}>{authMode==='signin'?t.signUp:t.signIn}</button></form><div className="auth-bottom">Protected workspace · Your investigations remain private</div></section>
     </main>
   )
 
