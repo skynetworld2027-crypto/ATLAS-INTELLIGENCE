@@ -13,7 +13,7 @@ A multilingual OSINT workspace for lawful public-source research, investigation 
 2. Install dependencies: `npm install`
 3. Copy `.env.example` to `.env.local`.
 4. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (a Supabase publishable key is also accepted as the value).
-5. Start locally: `npm run dev`
+5. Start locally: `npm run dev`\n\nThe checked-in `.env.example` contains the project URL and publishable browser key. These are designed for client use; never replace them with a secret or service-role key.
 
 ## Supabase
 The initial database schema is in `supabase/migrations/202612140001_atlas_intelligence_initial_schema.sql`.
