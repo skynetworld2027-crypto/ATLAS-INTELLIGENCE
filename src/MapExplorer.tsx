@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { FormEvent } from 'react'
 import { Search, MapPin, ExternalLink } from 'lucide-react'
 
 type Place = { display_name: string; lat: string; lon: string; type?: string }
@@ -8,10 +9,9 @@ export default function MapExplorer() {
   const [place, setPlace] = useState<Place | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [view] = useState<'map'|'satellite'>('map')
   const [center, setCenter] = useState({ lat: 20, lon: 0, zoom: 2 })
 
-  async function searchPlace(e: React.FormEvent) {
+  async function searchPlace(e: FormEvent) {
     e.preventDefault()
     if (!query.trim()) return
     setBusy(true); setError('')
