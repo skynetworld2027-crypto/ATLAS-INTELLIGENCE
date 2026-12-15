@@ -90,7 +90,7 @@ function App() {
         setAnalysisCaseId(current => current && rows.some(row => row.id === current) ? current : (rows[0]?.id ?? ''))
       })
     return () => { active = false }
-  }, [session?.user?.id])
+  }, [session?.user?.id, tab])
 
   async function authenticate(event: FormEvent) {
     event.preventDefault()
