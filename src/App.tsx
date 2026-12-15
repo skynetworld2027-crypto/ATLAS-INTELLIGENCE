@@ -36,6 +36,7 @@ function App() {
   const [analysisCaseId, setAnalysisCaseId] = useState('')
   const [session, setSession] = useState<any>(null)
   const [stats, setStats] = useState({ cases: 0, indicators: 0, alerts: 0, sourcesCount: 0 })
+  const [recentEvents, setRecentEvents] = useState<any[]>([])
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [authMode, setAuthMode] = useState<'signin'|'signup'>('signin')
@@ -75,6 +76,21 @@ function App() {
     void loadStats()
     return () => { active = false }
   }, [session])
+
+  useEffect(() => {
+    if (!supabase || !session?.user?.id) { setRecentEvents([]); return }
+    let active = true
+    async function loadRecentEvents() {
+      const { data, error } = await supabase!.from('audit_logs')
+        .select('id,action,resource_type,created_at,metadata')
+        .order('created_at', { ascending: false }).limit(8)
+      if (!active) return
+      if (error) { console.warn('Could not load audit activity', error.message); return }
+      setRecentEvents(data ?? [])
+    }
+    void loadRecentEvents()
+    return () => { active = false }
+  }, [session?.user?.id, tab, analysisResult])
 
   useEffect(() => {
     if (!supabase || !session?.user?.id) {
@@ -166,7 +182,7 @@ function App() {
             <section className="metric-grid">{metrics.map(m=>{const Icon=m.icon;return <article className="metric-card" key={m.key}><div className="metric-top"><span>{t[m.key as keyof typeof t]}</span><i className={'metric-icon '+m.tone}><Icon size={18}/></i></div><div className="metric-value">{stats[m.key as keyof typeof stats].toString().padStart(2, '0')}</div><div className="metric-delta">Live count from your private workspace</div></article>})}</section>
             <section className="analysis-panel"><div className="panel-glow"/><div className="analysis-intro"><div className="analysis-icon"><Search size={20}/></div><div><h2>{t.quick}</h2><p>{t.quickSub}</p></div><span className="beta-tag">BETA</span></div><form className="analysis-form" onSubmit={analyze}><select className="analysis-case-select" required disabled={analysisCases.length===0 || busy} value={analysisCaseId} onChange={e=>setAnalysisCaseId(e.target.value)} aria-label={t.selectCase}><option value="">{analysisCases.length===0?t.caseRequired:t.selectCase}</option>{analysisCases.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select><div className="search-field"><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.search}/><kbd>URL / DOMAIN</kbd></div><button className="primary" disabled={busy}>{busy?'…':t.analyze}<ArrowUpRight size={17}/></button></form><div className="analysis-foot"><span><ShieldCheck size={14}/> {t.publicOnly}</span><span><LockKeyhole size={13}/> Secure workspace</span><span><SlidersHorizontal size={14}/> Reputation checks require provider setup</span></div>{notice&&<div className="notice">{notice}</div>}</section>
             {analysisResult&&<section className="analysis-result"><div className="result-heading"><b>{t.analysisResultTitle}</b><span className={'risk-pill '+analysisResult.risk_level}>{analysisResult.risk_level?.toUpperCase()}</span></div><div className="result-host">{analysisResult.normalized_host}</div><div className="result-meta">{t.heuristicScore}: {analysisResult.heuristic_score}/100 · {analysisResult.dns?.A?.length ?? 0} {t.ipv4} · {analysisResult.dns?.AAAA?.length ?? 0} {t.ipv6}</div>{analysisResult.signals?.length>0?<><b>{t.signals}</b><ul>{analysisResult.signals.map((s:any)=><li key={s.code}><b>{s.code}</b> — {s.detail}</li>)}</ul></>:<p>{t.noSignals}</p>}<small>{analysisResult.limitations?.join(' ')}</small></section>}
-          <section className="lower-grid"><article className="panel activity-panel"><div className="section-head"><div><h2>{t.recent}</h2><p>{t.recentSub}</p></div><button type="button" className="subtle-button" onClick={()=>setTab('investigations')}>{t.investigations} <ArrowUpRight size={14}/></button></div><div className="empty-state"><div className="empty-icon"><Database size={22}/></div><b>{t.noResults}</b><span>Connect a provider to enrich public-source records.</span></div></article><article className="panel map-panel"><div className="section-head"><div><h2>{t.mapTitle}</h2><p>{t.mapSub}</p></div><MapPinned size={19}/></div><button type="button" className="map-art map-open" onClick={()=>setTab('map')}><Globe2 size={30}/><span>{t.mapOpen}</span><ArrowUpRight size={16}/></button><div className="map-legend"><span>{t.mapOpen}</span><span>OpenStreetMap · no live location feed</span></div></article></section>
+          <section className="lower-grid"><article className="panel activity-panel"><div className="section-head"><div><h2>{t.recent}</h2><p>{t.recentSub}</p></div><button type="button" className="subtle-button" onClick={()=>setTab('investigations')}>{t.investigations} <ArrowUpRight size={14}/></button></div>{recentEvents.length === 0 ? <div className="empty-state"><div className="empty-icon"><Database size={22}/></div><b>{t.noResults}</b><span>No recorded workspace actions yet.</span></div> : <div className="record-list">{recentEvents.map((event:any)=><div className="record-row" key={event.id}><b>{String(event.action).replaceAll('_',' ')}</b><span className="record-type">{event.resource_type || 'workspace'}</span><small>{new Date(event.created_at).toLocaleString(language==='ar'?'ar-DZ':language==='fr'?'fr-FR':'en-US')}</small></div>)}</div>}</article><article className="panel map-panel"><div className="section-head"><div><h2>{t.mapTitle}</h2><p>{t.mapSub}</p></div><MapPinned size={19}/></div><button type="button" className="map-art map-open" onClick={()=>setTab('map')}><Globe2 size={30}/><span>{t.mapOpen}</span><ArrowUpRight size={16}/></button><div className="map-legend"><span>{t.mapOpen}</span><span>OpenStreetMap · no live location feed</span></div></article></section>
           </>}
           {tab==='investigations'&&<InvestigationCenter session={session} language={language} busy={busy} setBusy={setBusy} setNotice={setNotice}/>}
           {tab==='sources'&&<PublicSourceSearch session={session} language={language} />}
