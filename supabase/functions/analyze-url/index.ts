@@ -65,6 +65,19 @@ Deno.serve(async (req: Request) => {
       return reply({ error: "Provide a URL or domain (maximum 2048 characters)" }, 400);
     }
     const raw = body.url.trim();
+    if (!raw || /[\\u0000-\\u001f\\u007f]/.test(raw)) return reply({ error: "Invalid input" }, 400);
+
+    const investigationId = typeof body.investigation_id === "string" ? body.investigation_id : "";
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(investigationId)) {
+      return reply({ error: "Select a valid investigation before running an analysis" }, 400);
+    }
+    const { data: investigation, error: investigationError } = await client
+      .from("investigations").select("id").eq("id", investigationId).maybeSingle();
+    if (investigationError) {
+      console.error("investigation lookup failed", investigationError.message);
+      return reply({ error: "Could not verify the selected investigation" }, 500);
+    }
+    if (!investigation) return reply({ error: "Investigation not found or access denied" }, 404);
     if (!raw || /[\u0000-\u001f\u007f]/.test(raw)) return reply({ error: "Invalid input" }, 400);
 
     let parsed: URL;
@@ -140,8 +153,26 @@ Deno.serve(async (req: Request) => {
       ],
     };
 
+    const indicatorType = parsed.pathname !== "/" || parsed.search ? "url" : "domain";
+    const indicatorValue = indicatorType === "url" ? raw : host;
+    const { data: indicator, error: indicatorError } = await client.from("indicators").insert({
+      investigation_id: investigationId,
+      owner_id: authData.user.id,
+      indicator_type: indicatorType,
+      indicator_value: indicatorValue,
+      risk_level: riskLevel,
+      source_url: raw,
+      notes: "Created automatically by ATLAS Passive Domain Triage.",
+      metadata: { engine: result.engine, engine_version: result.engine_version },
+    }).select("id").single();
+    if (indicatorError) {
+      console.error("indicator insert failed", indicatorError.message);
+      return reply({ error: "Analysis completed but the investigation indicator could not be saved." }, 500);
+    }
+
     const { data: saved, error: saveError } = await client.from("analysis_runs").insert({
       owner_id: authData.user.id,
+      indicator_id: indicator.id,
       input_value: raw,
       analysis_type: "passive_domain_triage",
       status: "completed",
@@ -150,10 +181,30 @@ Deno.serve(async (req: Request) => {
     }).select("id,created_at").single();
     if (saveError) {
       console.error("analysis_runs insert failed", saveError.message);
-      return reply({ error: "Analysis completed but could not be saved. Check database access policies." }, 500);
+      return reply({ error: "The indicator was saved, but the analysis history could not be completed." }, 500);
     }
 
-    return reply({ ok: true, analysis_id: saved.id, created_at: saved.created_at, result });
+    const { data: resultRecord, error: resultError } = await client.from("analysis_results").insert({
+      investigation_id: investigationId,
+      result_type: "passive_domain_triage",
+      risk_level: riskLevel,
+      source_url: raw,
+      evidence: { analysis_run_id: saved.id, indicator_id: indicator.id, ...result },
+    }).select("id").single();
+    if (resultError) {
+      console.error("analysis_results insert failed", resultError.message);
+    }
+
+    return reply({
+      ok: true,
+      analysis_id: saved.id,
+      analysis_result_id: resultRecord?.id ?? null,
+      indicator_id: indicator.id,
+      created_at: saved.created_at,
+      result,
+      record_warning: resultError ? "Analysis run was saved; the consolidated result record could not be created." : null,
+    });
+
   } catch (error) {
     console.error("analyze-url error", error);
     return reply({ error: "Unexpected analysis error" }, 500);
