@@ -7,9 +7,9 @@ import InvestigationCenter from './InvestigationCenter'
 type Language = 'ar' | 'fr' | 'en'
 type Tab = 'overview' | 'investigations' | 'sources' | 'map'
 const copy = {
-  en: { overview:'Overview', investigations:'Investigations', sources:'Open sources', map:'Geo overview', search:'Search public sources or analyze a domain…', analyze:'Analyze', welcome:'Good evening', subtitle:'Your public-source research workspace', cases:'Active investigations', indicators:'Tracked indicators', alerts:'Risk alerts', sourcesCount:'Sources collected', quick:'Quick analysis', quickSub:'Assess a public website or domain', recent:'Recent activity', recentSub:'Your latest workspace updates', mapTitle:'Geographic overview', mapSub:'Location data is approximate and source-dependent.', disclaimer:'Risk labels are preliminary signals, not proof of malicious activity.', signIn:'Sign in', signUp:'Create account', email:'Email address', password:'Password', authNote:'Connect Supabase using .env.local to enable accounts and saved investigations.', demo:'Preview mode', noResults:'No saved investigations yet. Connect your workspace to begin.', analyzeHint:'Enter a public domain or URL to create an analysis record.', profile:'Workspace', settings:'Settings', menu:'Navigation', publicOnly:'Public sources only' },
-  fr: { overview:'Vue générale', investigations:'Enquêtes', sources:'Sources ouvertes', map:'Vue géographique', search:'Rechercher des sources publiques ou analyser un domaine…', analyze:'Analyser', welcome:'Bonsoir', subtitle:'Votre espace de recherche en sources ouvertes', cases:'Enquêtes actives', indicators:'Indicateurs suivis', alerts:'Alertes de risque', sourcesCount:'Sources collectées', quick:'Analyse rapide', quickSub:'Évaluer un site ou domaine public', recent:'Activité récente', recentSub:'Dernières mises à jour', mapTitle:'Vue géographique', mapSub:'Les données de localisation sont approximatives et dépendent des sources.', disclaimer:'Les niveaux de risque sont des signaux préliminaires, pas une preuve d’activité malveillante.', signIn:'Connexion', signUp:'Créer un compte', email:'Adresse e-mail', password:'Mot de passe', authNote:'Configurez Supabase dans .env.local pour activer les comptes et les enquêtes enregistrées.', demo:'Mode aperçu', noResults:'Aucune enquête enregistrée. Connectez votre espace pour commencer.', analyzeHint:'Saisissez un domaine ou une URL publique pour créer une analyse.', profile:'Espace', settings:'Paramètres', menu:'Navigation', publicOnly:'Sources publiques uniquement' },
-  ar: { overview:'نظرة عامة', investigations:'التحقيقات', sources:'المصادر المفتوحة', map:'العرض الجغرافي', search:'ابحث في المصادر العامة أو حلّل نطاقاً…', analyze:'تحليل', welcome:'مساء الخير', subtitle:'مساحة عملك للبحث في المصادر المفتوحة', cases:'التحقيقات النشطة', indicators:'المؤشرات المتابعة', alerts:'تنبيهات المخاطر', sourcesCount:'المصادر المجمعة', quick:'تحليل سريع', quickSub:'تقييم موقع أو نطاق عام', recent:'النشاط الأخير', recentSub:'آخر تحديثات مساحة العمل', mapTitle:'العرض الجغرافي', mapSub:'بيانات الموقع تقريبية وتعتمد على المصدر.', disclaimer:'تصنيفات المخاطر مؤشرات أولية وليست دليلاً على نشاط ضار.', signIn:'تسجيل الدخول', signUp:'إنشاء حساب', email:'البريد الإلكتروني', password:'كلمة المرور', authNote:'اربط Supabase عبر ملف .env.local لتفعيل الحسابات وحفظ التحقيقات.', demo:'وضع المعاينة', noResults:'لا توجد تحقيقات محفوظة بعد. اربط مساحة العمل للبدء.', analyzeHint:'أدخل نطاقاً أو رابطاً عاماً لإنشاء سجل تحليل.', profile:'مساحة العمل', settings:'الإعدادات', menu:'التنقل', publicOnly:'المصادر العامة فقط' },
+  en: { overview:'Overview', investigations:'Investigations', sources:'Open sources', map:'Geo overview', search:'Search public sources or analyze a domain…', analyze:'Analyze', welcome:'Good evening', subtitle:'Your public-source research workspace', cases:'Active investigations', indicators:'Tracked indicators', alerts:'Risk alerts', sourcesCount:'Sources collected', quick:'Quick analysis', quickSub:'Assess a public website or domain', recent:'Recent activity', recentSub:'Your latest workspace updates', mapTitle:'Geographic overview', mapSub:'Location data is approximate and source-dependent.', disclaimer:'Risk labels are preliminary signals, not proof of malicious activity.', signIn:'Sign in', signUp:'Create account', email:'Email address', password:'Password', authNote:'Connect Supabase using .env.local to enable accounts and saved investigations.', demo:'Preview mode', noResults:'No saved investigations yet. Connect your workspace to begin.', analyzeHint:'Enter a public domain or URL to create an analysis record.', profile:'Workspace', settings:'Settings', menu:'Navigation', publicOnly:'Public sources only', selectCase:'Link analysis to investigation', caseRequired:'Create or select an investigation before analysis.' },
+  fr: { overview:'Vue générale', investigations:'Enquêtes', sources:'Sources ouvertes', map:'Vue géographique', search:'Rechercher des sources publiques ou analyser un domaine…', analyze:'Analyser', welcome:'Bonsoir', subtitle:'Votre espace de recherche en sources ouvertes', cases:'Enquêtes actives', indicators:'Indicateurs suivis', alerts:'Alertes de risque', sourcesCount:'Sources collectées', quick:'Analyse rapide', quickSub:'Évaluer un site ou domaine public', recent:'Activité récente', recentSub:'Dernières mises à jour', mapTitle:'Vue géographique', mapSub:'Les données de localisation sont approximatives et dépendent des sources.', disclaimer:'Les niveaux de risque sont des signaux préliminaires, pas une preuve d’activité malveillante.', signIn:'Connexion', signUp:'Créer un compte', email:'Adresse e-mail', password:'Mot de passe', authNote:'Configurez Supabase dans .env.local pour activer les comptes et les enquêtes enregistrées.', demo:'Mode aperçu', noResults:'Aucune enquête enregistrée. Connectez votre espace pour commencer.', analyzeHint:'Saisissez un domaine ou une URL publique pour créer une analyse.', profile:'Espace', settings:'Paramètres', menu:'Navigation', publicOnly:'Sources publiques uniquement', selectCase:'Associer l’analyse à une enquête', caseRequired:'Créez ou sélectionnez une enquête avant l’analyse.' },
+  ar: { overview:'نظرة عامة', investigations:'التحقيقات', sources:'المصادر المفتوحة', map:'العرض الجغرافي', search:'ابحث في المصادر العامة أو حلّل نطاقاً…', analyze:'تحليل', welcome:'مساء الخير', subtitle:'مساحة عملك للبحث في المصادر المفتوحة', cases:'التحقيقات النشطة', indicators:'المؤشرات المتابعة', alerts:'تنبيهات المخاطر', sourcesCount:'المصادر المجمعة', quick:'تحليل سريع', quickSub:'تقييم موقع أو نطاق عام', recent:'النشاط الأخير', recentSub:'آخر تحديثات مساحة العمل', mapTitle:'العرض الجغرافي', mapSub:'بيانات الموقع تقريبية وتعتمد على المصدر.', disclaimer:'تصنيفات المخاطر مؤشرات أولية وليست دليلاً على نشاط ضار.', signIn:'تسجيل الدخول', signUp:'إنشاء حساب', email:'البريد الإلكتروني', password:'كلمة المرور', authNote:'اربط Supabase عبر ملف .env.local لتفعيل الحسابات وحفظ التحقيقات.', demo:'وضع المعاينة', noResults:'لا توجد تحقيقات محفوظة بعد. اربط مساحة العمل للبدء.', analyzeHint:'أدخل نطاقاً أو رابطاً عاماً لإنشاء سجل تحليل.', profile:'مساحة العمل', settings:'الإعدادات', menu:'التنقل', publicOnly:'المصادر العامة فقط', selectCase:'ربط التحليل بملف التحقيق', caseRequired:'أنشئ تحقيقاً أو اختر ملفاً قبل بدء التحليل.' },
 }
 const nav: { id: Tab; icon: typeof LayoutDashboard; key: 'overview'|'investigations'|'sources'|'map' }[] = [
   { id:'overview', icon:LayoutDashboard, key:'overview' },
@@ -30,6 +30,8 @@ function App() {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [analysisResult, setAnalysisResult] = useState<any>(null)
+  const [analysisCases, setAnalysisCases] = useState<Array<{id:string;title:string}>>([])
+  const [analysisCaseId, setAnalysisCaseId] = useState('')
   const [session, setSession] = useState<any>(null)
   const [stats, setStats] = useState({ cases: 0, indicators: 0, alerts: 0, sourcesCount: 0 })
   const [email, setEmail] = useState('')
@@ -72,6 +74,24 @@ function App() {
     return () => { active = false }
   }, [session])
 
+  useEffect(() => {
+    if (!supabase || !session?.user?.id) {
+      setAnalysisCases([])
+      setAnalysisCaseId('')
+      return
+    }
+    let active = true
+    supabase.from('investigations').select('id,title').order('created_at', { ascending: false })
+      .then(({ data, error }) => {
+        if (!active) return
+        if (error) { setNotice(error.message); return }
+        const rows = data ?? []
+        setAnalysisCases(rows)
+        setAnalysisCaseId(current => current && rows.some(row => row.id === current) ? current : (rows[0]?.id ?? ''))
+      })
+    return () => { active = false }
+  }, [session?.user?.id])
+
   async function authenticate(event: FormEvent) {
     event.preventDefault()
     if (!supabase) return
@@ -87,12 +107,17 @@ function App() {
     event.preventDefault()
     const value = query.trim()
     if (!value) return
+    if (!analysisCaseId) {
+      setNotice(t.caseRequired)
+      setTab('investigations')
+      return
+    }
     if (!supabase || !session?.user) {
       setNotice('Please connect Supabase and sign in before running an analysis.')
       return
     }
     setBusy(true); setNotice(''); setAnalysisResult(null)
-    const { data, error } = await supabase.functions.invoke('analyze-url', { body: { url: value } })
+    const { data, error } = await supabase.functions.invoke('analyze-url', { body: { url: value, investigation_id: analysisCaseId } })
     setBusy(false)
     if (error) {
       setNotice(error.message || 'The analysis service could not be reached.')
@@ -137,7 +162,7 @@ function App() {
           <div className="page-heading"><div><div className="eyebrow"><Sparkles size={14}/> INTELLIGENCE OVERVIEW</div><h1>{t.welcome}</h1><p>{t.subtitle}</p></div><div className="date-chip"><Activity size={15}/> {new Intl.DateTimeFormat(language==='ar'?'ar-DZ':language==='fr'?'fr-FR':'en-US',{dateStyle:'medium'}).format(new Date())}</div></div>
           {tab==='overview'&&<>
             <section className="metric-grid">{metrics.map(m=>{const Icon=m.icon;return <article className="metric-card" key={m.key}><div className="metric-top"><span>{t[m.key as keyof typeof t]}</span><i className={'metric-icon '+m.tone}><Icon size={18}/></i></div><div className="metric-value">{stats[m.key as keyof typeof stats].toString().padStart(2, '0')}</div><div className="metric-delta">Live count from your private workspace</div></article>})}</section>
-            <section className="analysis-panel"><div className="panel-glow"/><div className="analysis-intro"><div className="analysis-icon"><Search size={20}/></div><div><h2>{t.quick}</h2><p>{t.quickSub}</p></div><span className="beta-tag">BETA</span></div><form className="analysis-form" onSubmit={analyze}><div className="search-field"><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.search}/><kbd>URL / DOMAIN</kbd></div><button className="primary" disabled={busy}>{busy?'…':t.analyze}<ArrowUpRight size={17}/></button></form><div className="analysis-foot"><span><ShieldCheck size={14}/> {t.publicOnly}</span><span><LockKeyhole size={13}/> Secure workspace</span><span><SlidersHorizontal size={14}/> Reputation checks require provider setup</span></div>{notice&&<div className="notice">{notice}</div>}</section>
+            <section className="analysis-panel"><div className="panel-glow"/><div className="analysis-intro"><div className="analysis-icon"><Search size={20}/></div><div><h2>{t.quick}</h2><p>{t.quickSub}</p></div><span className="beta-tag">BETA</span></div><form className="analysis-form" onSubmit={analyze}><select className="analysis-case-select" required disabled={analysisCases.length===0 || busy} value={analysisCaseId} onChange={e=>setAnalysisCaseId(e.target.value)} aria-label={t.selectCase}><option value="">{analysisCases.length===0?t.caseRequired:t.selectCase}</option>{analysisCases.map(item=><option key={item.id} value={item.id}>{item.title}</option>)}</select><div className="search-field"><Search size={19}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.search}/><kbd>URL / DOMAIN</kbd></div><button className="primary" disabled={busy}>{busy?'…':t.analyze}<ArrowUpRight size={17}/></button></form><div className="analysis-foot"><span><ShieldCheck size={14}/> {t.publicOnly}</span><span><LockKeyhole size={13}/> Secure workspace</span><span><SlidersHorizontal size={14}/> Reputation checks require provider setup</span></div>{notice&&<div className="notice">{notice}</div>}</section>
             <section className="lower-grid"><article className="panel activity-panel"><div className="section-head"><div><h2>{t.recent}</h2><p>{t.recentSub}</p></div><button className="subtle-button">{t.investigations} <ArrowUpRight size={14}/></button></div><div className="empty-state"><div className="empty-icon"><Database size={22}/></div><b>{t.noResults}</b><span>Connect a provider to enrich public-source records.</span></div></article><article className="panel map-panel"><div className="section-head"><div><h2>{t.mapTitle}</h2><p>{t.mapSub}</p></div><MapPinned size={19}/></div><div className="map-art"><div className="map-grid"/><div className="continent continent-one"/><div className="continent continent-two"/><div className="continent continent-three"/><span className="map-point point-one"/><span className="map-point point-two"/><span className="map-point point-three"/><div className="map-center"><Globe2 size={30}/><span>GLOBAL VIEW</span></div></div><div className="map-legend"><span><i/> Public-source references</span><span>Illustrative map · no live location feed</span></div></article></section>
           </>}
           {tab==='investigations'&&<InvestigationCenter session={session} language={language} busy={busy} setBusy={setBusy} setNotice={setNotice}/>}
