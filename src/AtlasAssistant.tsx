@@ -22,14 +22,18 @@ export default function AtlasAssistant({ session, language }: Props) {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
 
-  useState(() => {
-    if (!supabase || !session?.user?.id) return
-    supabase.from('investigations').select('id,title').order('created_at', { ascending: false }).then(({data}) => {
+  useEffect(() => {
+    if (!supabase || !session?.user?.id) { setCases([]); setCaseId(''); return }
+    let active = true
+    supabase.from('investigations').select('id,title').order('created_at', { ascending: false }).then(({data, error}) => {
+      if (!active) return
+      if (error) { setNotice(error.message); return }
       const rows = data ?? []
       setCases(rows)
-      setCaseId(rows[0]?.id ?? '')
+      setCaseId(current => current && rows.some(row => row.id === current) ? current : (rows[0]?.id ?? ''))
     })
-  })
+    return () => { active = false }
+  }, [session?.user?.id])
 
   async function submit(event: FormEvent) {
     event.preventDefault()
