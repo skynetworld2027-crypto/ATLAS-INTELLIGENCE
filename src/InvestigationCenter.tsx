@@ -20,6 +20,7 @@ const messages = {
     choose: 'اختر تحقيقاً', chooseHint: 'ستظهر هنا المؤشرات والمصادر المرتبطة بالتحقيق.',
     file: 'ملف التحقيق', noObjective: 'لا يوجد وصف محدد لهذا التحقيق.', saveReport: 'حفظ تقرير التحقيق',
     indicators: 'المؤشرات الرقمية', indicatorsHint: 'نطاقات وروابط وعناوين IP وبصمات رقمية عامة.',
+    analyses: 'سجل التحليلات', analysesHint: 'نتائج فحص النطاقات السلبية المحفوظة في هذا التحقيق.', noAnalyses: 'لا توجد نتائج تحليل مسجلة لهذا التحقيق بعد.',
     indicatorValue: 'قيمة المؤشر', add: 'إضافة', noIndicators: 'لم تتم إضافة مؤشرات لهذا التحقيق.',
     sources: 'المصادر المفتوحة', sourcesHint: 'روابط المقالات والبيانات الرسمية العامة.',
     sourceName: 'اسم المصدر', sourceUrl: 'https://example.com/article', saveSource: 'حفظ المصدر',
@@ -38,6 +39,7 @@ const messages = {
     choose: 'Sélectionner une enquête', chooseHint: 'Les indicateurs et les sources associés apparaîtront ici.',
     file: 'DOSSIER D’ENQUÊTE', noObjective: 'Aucune description fournie.', saveReport: 'Enregistrer le rapport',
     indicators: 'Indicateurs numériques', indicatorsHint: 'Domaines, URL, adresses IP et empreintes numériques publiques.',
+    analyses: 'Historique des analyses', analysesHint: 'Évaluations passives des domaines enregistrées dans cette enquête.', noAnalyses: 'Aucun résultat d’analyse enregistré pour le moment.',
     indicatorValue: 'Valeur de l’indicateur', add: 'Ajouter', noIndicators: 'Aucun indicateur dans cette enquête.',
     sources: 'Sources ouvertes', sourcesHint: 'Liens vers des articles et des publications officielles publiques.',
     sourceName: 'Nom de la source', sourceUrl: 'https://example.com/article', saveSource: 'Enregistrer la source',
@@ -56,6 +58,7 @@ const messages = {
     choose: 'Select an investigation', chooseHint: 'Indicators and sources linked to this case will appear here.',
     file: 'INVESTIGATION FILE', noObjective: 'No objective provided.', saveReport: 'Save investigation report',
     indicators: 'Digital indicators', indicatorsHint: 'Domains, URLs, IP addresses, and public digital fingerprints.',
+    analyses: 'Analysis history', analysesHint: 'Passive domain assessments saved to this investigation.', noAnalyses: 'No analysis results have been recorded yet.',
     indicatorValue: 'Indicator value', add: 'Add', noIndicators: 'No indicators have been added to this investigation.',
     sources: 'Open sources', sourcesHint: 'Links to public articles and official publications.',
     sourceName: 'Source name', sourceUrl: 'https://example.com/article', saveSource: 'Save source',
@@ -75,6 +78,7 @@ export default function InvestigationCenter({ session, language = 'ar', busy, se
   const [selected, setSelected] = useState<any>(null)
   const [indicators, setIndicators] = useState<any[]>([])
   const [sources, setSources] = useState<any[]>([])
+  const [analysisResults, setAnalysisResults] = useState<any[]>([])
   const [title, setTitle] = useState('')
   const [objective, setObjective] = useState('')
   const [indicatorType, setIndicatorType] = useState('domain')
@@ -96,15 +100,17 @@ export default function InvestigationCenter({ session, language = 'ar', busy, se
   }, [session?.user?.id])
 
   useEffect(() => {
-    if (!supabase || !selected?.id) { setIndicators([]); setSources([]); return }
+    if (!supabase || !selected?.id) { setIndicators([]); setSources([]); setAnalysisResults([]); return }
     let active = true
     Promise.all([
       supabase.from('indicators').select('id,indicator_type,indicator_value,risk_level,created_at').eq('investigation_id', selected.id).order('created_at', { ascending: false }),
       supabase.from('source_records').select('id,source_name,source_url,source_type,captured_at').eq('investigation_id', selected.id).order('captured_at', { ascending: false }),
-    ]).then(([i, s]) => {
+      supabase.from('analysis_results').select('id,result_type,risk_level,source_url,evidence,created_at').eq('investigation_id', selected.id).order('created_at', { ascending: false }),
+    ]).then(([i, s, a]) => {
       if (!active) return
       if (i.error) setNotice(i.error.message); else setIndicators(i.data ?? [])
       if (s.error) setNotice(s.error.message); else setSources(s.data ?? [])
+      if (a.error) setNotice(a.error.message); else setAnalysisResults(a.data ?? [])
     })
     return () => { active = false }
   }, [selected?.id])
@@ -158,7 +164,7 @@ export default function InvestigationCenter({ session, language = 'ar', busy, se
     const content = {
       generated_at: new Date().toISOString(),
       investigation: { title: selected.title, objective: selected.objective, status: selected.status },
-      indicators, public_sources: sources,
+      indicators, analysis_results: analysisResults, public_sources: sources,
       note: t.reportNote
     }
     const { error } = await supabase.from('reports').insert({
@@ -194,6 +200,9 @@ export default function InvestigationCenter({ session, language = 'ar', busy, se
           <div className="panel case-detail-section"><div className="section-head"><div><h2>{t.indicators}</h2><p>{t.indicatorsHint}</p></div><Signal size={18}/></div>
             <form className="case-form compact-form" onSubmit={addIndicator}><select value={indicatorType} onChange={e => setIndicatorType(e.target.value)} aria-label={t.indicators}>{(['domain','url','ip','email','hash','keyword','other'] as const).map(type => <option key={type} value={type}>{indicatorLabel(type)}</option>)}</select><input required value={indicatorValue} onChange={e => setIndicatorValue(e.target.value)} placeholder={t.indicatorValue} aria-label={t.indicatorValue}/><button className="primary" disabled={busy}>{t.add}</button></form>
             {indicators.length === 0 ? <p className="muted-note">{t.noIndicators}</p> : <div className="record-list">{indicators.map(item => <div className="record-row" key={item.id}><span className="record-type">{indicatorLabel(item.indicator_type)}</span><b>{item.indicator_value}</b><span className={'risk-pill ' + item.risk_level}>{item.risk_level}</span></div>)}</div>}
+          </div>
+          <div className="panel case-detail-section"><div className="section-head"><div><h2>{t.analyses}</h2><p>{t.analysesHint}</p></div><Signal size={18}/></div>
+            {analysisResults.length === 0 ? <p className="muted-note">{t.noAnalyses}</p> : <div className="record-list">{analysisResults.map(item => <div className="record-row source-record" key={item.id}><span className="record-type">{item.result_type}</span><b>{item.source_url || '—'}</b><span className={'risk-pill ' + (item.risk_level || 'unknown')}>{item.risk_level || 'unknown'}</span><small>{new Date(item.created_at).toLocaleString(language === 'ar' ? 'ar-DZ' : language === 'fr' ? 'fr-FR' : 'en-US')}</small></div>)}</div>}
           </div>
           <div className="panel case-detail-section"><div className="section-head"><div><h2>{t.sources}</h2><p>{t.sourcesHint}</p></div><BookOpen size={18}/></div>
             <form className="case-form compact-form" onSubmit={addSource}><input required value={sourceName} onChange={e => setSourceName(e.target.value)} placeholder={t.sourceName} aria-label={t.sourceName}/><input required type="url" value={sourceUrl} onChange={e => setSourceUrl(e.target.value)} placeholder={t.sourceUrl} aria-label={t.sourceUrl}/><button className="primary" disabled={busy}>{t.saveSource}</button></form>
