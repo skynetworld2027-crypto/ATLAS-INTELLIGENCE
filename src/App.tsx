@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Activity, AlertTriangle, ArrowUpRight, Bell, BookOpen, ChevronDown, CircleHelp, Compass, Database, Globe2, Languages, LayoutDashboard, LockKeyhole, LogOut, MapPinned, Menu, Search, ShieldCheck, ShieldAlert, Signal, SlidersHorizontal, Sparkles, UserRound, X } from 'lucide-react'
+import { Activity, ArrowUpRight, Bell, BookOpen, ChevronDown, CircleHelp, Compass, Database, Globe2, Languages, LayoutDashboard, LockKeyhole, LogOut, MapPinned, Menu, Search, ShieldCheck, ShieldAlert, Signal, SlidersHorizontal, Sparkles, UserRound, X } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 import InvestigationCenter from './InvestigationCenter'
 import MapExplorer from './MapExplorer'
