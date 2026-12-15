@@ -34,6 +34,65 @@ async function resolve(host: string, type: "A" | "AAAA" | "MX" | "NS") {
   }
 }
 
+async function lookupRdapDomain(host: string) {
+  const timeoutFetch = async (url: string) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6500);
+    try {
+      return await fetch(url, {
+        signal: controller.signal,
+        headers: { "Accept": "application/rdap+json, application/json" },
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  try {
+    const bootstrapResponse = await timeoutFetch("https://data.iana.org/rdap/dns.json");
+    if (!bootstrapResponse.ok) return { available: false, reason: "IANA RDAP bootstrap unavailable" };
+    const bootstrap = await bootstrapResponse.json();
+    const services = Array.isArray(bootstrap.services) ? bootstrap.services : [];
+    const candidates = services.flatMap((entry: any) => {
+      if (!Array.isArray(entry) || entry.length !== 2 || !Array.isArray(entry[0]) || !Array.isArray(entry[1])) return [];
+      return entry[0].filter((suffix: unknown) => typeof suffix === "string" &&
+        (host === suffix.toLowerCase() || host.endsWith("." + suffix.toLowerCase())))
+        .map((suffix: string) => ({ suffix, urls: entry[1] }));
+    }).sort((a: any, b: any) => b.suffix.length - a.suffix.length);
+    const base = candidates[0]?.urls.find((value: unknown) => typeof value === "string" && value.startsWith("https://"));
+    if (!base) return { available: false, reason: "No RDAP registry endpoint found for this suffix" };
+    const response = await timeoutFetch(`${String(base).replace(/\/+$/, "")}/domain/${encodeURIComponent(host)}`);
+    if (response.status === 404) return { available: false, reason: "Domain record not found in RDAP" };
+    if (!response.ok) return { available: false, reason: `RDAP registry returned HTTP ${response.status}` };
+    const data = await response.json();
+    const events = Array.isArray(data.events) ? data.events : [];
+    const eventDate = (action: string) => events.find((item: any) => item.eventAction === action)?.eventDate ?? null;
+    const registrarEntity = Array.isArray(data.entities)
+      ? data.entities.find((entity: any) => Array.isArray(entity.roles) && entity.roles.includes("registrar"))
+      : null;
+    const vcard = registrarEntity?.vcardArray?.[1];
+    const registrarName = Array.isArray(vcard)
+      ? vcard.find((item: any) => Array.isArray(item) && item[0] === "fn")?.[3] ?? null
+      : null;
+    const nameservers = Array.isArray(data.nameservers)
+      ? data.nameservers.map((item: any) => item.ldhName).filter((value: unknown) => typeof value === "string").slice(0, 20)
+      : [];
+    return {
+      available: true,
+      source: "IANA RDAP bootstrap and authoritative registry",
+      domain: data.ldhName ?? host,
+      registrar: typeof registrarName === "string" ? registrarName : null,
+      created_at: eventDate("registration"),
+      updated_at: eventDate("last changed"),
+      expires_at: eventDate("expiration"),
+      status: Array.isArray(data.status) ? data.status.slice(0, 20) : [],
+      nameservers,
+      registry_handle: typeof data.handle === "string" ? data.handle : null,
+    };
+  } catch (error) {
+    return { available: false, reason: error instanceof Error ? error.message : "RDAP lookup failed" };
+  }
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
@@ -108,6 +167,7 @@ Deno.serve(async (req: Request) => {
     const privateResolution = addresses.some((ip) =>
       ip.includes(":") ? isPrivateIPv6(ip) : isPrivateIPv4(ip)
     );
+    const rdap = await lookupRdapDomain(host);
 
     const signals: Array<{ code: string; severity: "info" | "low" | "medium" | "high"; detail: string }> = [];
     let score = 0;
@@ -143,10 +203,10 @@ Deno.serve(async (req: Request) => {
       risk_level: riskLevel,
       heuristic_score: Math.min(score, 100),
       signals,
-      dns: { A: a, AAAA: aaaa, MX: mx, NS: ns },
+      dns: { A: a, AAAA: aaaa, MX: mx, NS: ns },\n      rdap,
       limitations: [
         "Passive DNS and hostname heuristics only; no HTTP request was sent to the submitted host.",
-        "No commercial threat-intelligence or Safe Browsing feed is connected yet.",
+        "RDAP registration data is best-effort and may be redacted or unavailable; no commercial threat-intelligence or Safe Browsing feed is connected yet.",
         "A low or unknown result does not certify that a site is safe.",
         "DNS answers and geolocation may change and can be incomplete.",
       ],
