@@ -78,7 +78,9 @@ export default function InvestigationCenter({ session, language = 'ar', busy, se
   const [selected, setSelected] = useState<any>(null)
   const [indicators, setIndicators] = useState<any[]>([])
   const [sources, setSources] = useState<any[]>([])
-  const [analysisResults, setAnalysisResults] = useState<any[]>([])\n  const [correlations, setCorrelations] = useState<any[]>([])\n  const [correlationBusy, setCorrelationBusy] = useState(false)
+  const [analysisResults, setAnalysisResults] = useState<any[]>([])
+  const [correlations, setCorrelations] = useState<any[]>([])
+  const [correlationBusy, setCorrelationBusy] = useState(false)
   const [title, setTitle] = useState('')
   const [objective, setObjective] = useState('')
   const [indicatorType, setIndicatorType] = useState('domain')
@@ -105,12 +107,14 @@ export default function InvestigationCenter({ session, language = 'ar', busy, se
     Promise.all([
       supabase.from('indicators').select('id,indicator_type,indicator_value,risk_level,created_at').eq('investigation_id', selected.id).order('created_at', { ascending: false }),
       supabase.from('source_records').select('id,source_name,source_url,source_type,captured_at').eq('investigation_id', selected.id).order('captured_at', { ascending: false }),
-      supabase.from('analysis_results').select('id,result_type,risk_level,source_url,evidence,created_at').eq('investigation_id', selected.id).order('created_at', { ascending: false }),\n      supabase.from('indicator_relationships').select('id,left_indicator_id,right_indicator_id,relationship_type,confidence,explanation,evidence,created_at').eq('investigation_id', selected.id).order('confidence', { ascending: false }),
+      supabase.from('analysis_results').select('id,result_type,risk_level,source_url,evidence,created_at').eq('investigation_id', selected.id).order('created_at', { ascending: false }),
+      supabase.from('indicator_relationships').select('id,left_indicator_id,right_indicator_id,relationship_type,confidence,explanation,evidence,created_at').eq('investigation_id', selected.id).order('confidence', { ascending: false }),
     ]).then(([i, s, a, r]) => {
       if (!active) return
       if (i.error) setNotice(i.error.message); else setIndicators(i.data ?? [])
       if (s.error) setNotice(s.error.message); else setSources(s.data ?? [])
-      if (a.error) setNotice(a.error.message); else setAnalysisResults(a.data ?? [])\n      if (r.error) setNotice(r.error.message); else setCorrelations(r.data ?? [])
+      if (a.error) setNotice(a.error.message); else setAnalysisResults(a.data ?? [])
+      if (r.error) setNotice(r.error.message); else setCorrelations(r.data ?? [])
     })
     return () => { active = false }
   }, [selected?.id])
