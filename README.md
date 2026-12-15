@@ -31,3 +31,13 @@ The migration creates profiles, investigations, indicators, analysis runs, and s
 
 ## Current scope
 This repository contains the initial frontend foundation and database schema. Live domain reputation, DNS/WHOIS enrichment, map providers, billing, phone-based authentication, and production deployment require separately configured providers and credentials. The interface must not present demo results as verified intelligence.
+
+
+## ATLAS AI assistant
+The workspace includes an authenticated assistant Edge Function at `/functions/v1/atlas-assistant`. It can use two bounded tools:
+- GDELT public-news search, with results saved to the selected investigation.
+- Passive DNS/RDAP domain triage through the existing `analyze-url` function.
+
+Before using the assistant, add `OPENAI_API_KEY` as a Supabase Edge Function secret (Supabase Dashboard → Edge Functions → Secrets). Never place this key in `VITE_*` variables or browser code. The assistant uses the OpenAI Chat Completions API with `gpt-4.1-mini`; API usage is billed separately by the provider. The function returns a configuration error until the secret is present.
+
+The assistant does not access private CCTV, track private individuals, scrape restricted sources, or run active vulnerability scans. Nikto and other active testing tools must only be used in a separately authorized workflow against assets the operator owns or has explicit permission to test.
