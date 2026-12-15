@@ -174,7 +174,7 @@ export default function InvestigationCenter({ session, language = 'ar', busy, se
     const content = {
       generated_at: new Date().toISOString(),
       investigation: { title: selected.title, objective: selected.objective, status: selected.status },
-      indicators, analysis_results: analysisResults, public_sources: sources,
+      indicators, analysis_results: analysisResults, indicator_relationships: correlations, public_sources: sources,
       note: t.reportNote
     }
     const { error } = await supabase.from('reports').insert({
