@@ -255,6 +255,15 @@ Deno.serve(async (req: Request) => {
       console.error("analysis_results insert failed", resultError.message);
     }
 
+    const { error: auditError } = await client.from("audit_logs").insert({
+      owner_id: authData.user.id,
+      action: "domain_analysis_completed",
+      resource_type: "analysis_run",
+      resource_id: saved.id,
+      metadata: { host, risk_level: riskLevel, indicator_id: indicator.id },
+    });
+    if (auditError) console.warn("Audit event could not be saved", auditError.message);
+
     return reply({
       ok: true,
       analysis_id: saved.id,
