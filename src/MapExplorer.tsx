@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Search, MapPin, ExternalLink, Satellite } from 'lucide-react'
+import { Search, MapPin, ExternalLink } from 'lucide-react'
 
 type Place = { display_name: string; lat: string; lon: string; type?: string }
 
@@ -8,7 +8,7 @@ export default function MapExplorer() {
   const [place, setPlace] = useState<Place | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [view, setView] = useState<'map'|'satellite'>('map')
+  const [view] = useState<'map'|'satellite'>('map')
   const [center, setCenter] = useState({ lat: 20, lon: 0, zoom: 2 })
 
   async function searchPlace(e: React.FormEvent) {
@@ -41,7 +41,7 @@ export default function MapExplorer() {
     <form onSubmit={searchPlace} style={{display:'flex',gap:8,margin:'16px 0',flexWrap:'wrap'}}>
       <input aria-label="ابحث عن دولة أو مدينة أو عنوان" value={query} onChange={e=>setQuery(e.target.value)} placeholder="ابحث عن دولة، مدينة، مطار أو عنوان…" style={{flex:'1 1 220px',minWidth:0,padding:'12px 14px',borderRadius:10,border:'1px solid var(--line, #334155)',background:'var(--surface-2, #0f172a)',color:'inherit'}}/>
       <button className="primary" disabled={busy} type="submit"><Search size={16}/>{busy?'جارٍ البحث…':'بحث على الخريطة'}</button>
-      <button type="button" className="secondary" onClick={()=>setView(view==='map'?'satellite':'map')}><Satellite size={16}/>{view==='map'?'عرض القمر الصناعي':'الخريطة العادية'}</button>
+
     </form>
     {error&&<p role="alert" style={{color:'#f87171'}}>{error}</p>}
     {place&&<div style={{padding:'10px 12px',marginBottom:12,border:'1px solid var(--line, #334155)',borderRadius:10}}><b>{place.display_name}</b><div style={{fontSize:12,opacity:.75,marginTop:4}}>Latitude: {Number(place.lat).toFixed(6)} · Longitude: {Number(place.lon).toFixed(6)} · Geocoding: OpenStreetMap Nominatim</div></div>}
@@ -49,6 +49,6 @@ export default function MapExplorer() {
       {view==='map'?<iframe title="خريطة OpenStreetMap التفاعلية" src={mapUrl} style={{width:'100%',height:'100%',border:0}} loading="lazy"/>:
       <iframe title="عرض خرائط الأقمار الصناعية" src={mapUrl} style={{width:'100%',height:'100%',border:0}} loading="lazy"/>}
     </div>
-    <p style={{fontSize:12,opacity:.72,marginTop:10}}>المصادر: OpenStreetMap للخرائط والبحث الجغرافي، وGoogle Maps لطبقة صور الأقمار الصناعية عند توفرها. لا يوجد بث فضائي مباشر. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">بيانات الخريطة والترخيص <ExternalLink size={11}/></a></p>
+    <p style={{fontSize:12,opacity:.72,marginTop:10}}>المصدر: OpenStreetMap للخرائط والبحث الجغرافي. هذه خريطة شوارع وليست صور أقمار صناعية أو بثاً مباشراً. <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">بيانات الخريطة والترخيص <ExternalLink size={11}/></a></p>
   </section>
 }
