@@ -53,13 +53,13 @@ async function searchNews(client: any, ownerId: string, investigationId: string,
   return { provider: "GDELT DOC 2.0", query: value, total: articles.length, saved: rows.length, articles: articles.slice(0, 8), limitations: ["Coverage is limited to GDELT's public news index.", "Indexed timestamps are not necessarily publication timestamps.", "Verify every claim against the original publisher."] };
 }
 
-async function analyzeDomain(req: Request, domain: string) {
+async function analyzeDomain(req: Request, domain: string, investigationId: string) {
   const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
   const apiKey = req.headers.get("apikey") ?? Deno.env.get("SUPABASE_ANON_KEY") ?? "";
   const response = await fetch(supabaseUrl + "/functions/v1/analyze-url", {
     method: "POST",
     headers: { Authorization: req.headers.get("Authorization") ?? "", apikey: apiKey, "Content-Type": "application/json" },
-    body: JSON.stringify({ url: domain, investigation_id: (req as any).investigationId }),
+    body: JSON.stringify({ url: domain, investigation_id: investigationId }),
     signal: AbortSignal.timeout(25000),
   });
   const data = await response.json().catch(() => null);
@@ -127,7 +127,7 @@ Deno.serve(async (req: Request) => {
           if (call.function.name === "search_public_news") {
             result = await searchNews(client, auth.user.id, investigationId, String(args.query ?? ""));
           } else if (call.function.name === "analyze_public_domain") {
-            result = await analyzeDomain(req, String(args.domain ?? ""));
+            result = await analyzeDomain(req, String(args.domain ?? ""), investigationId);
           } else {
             result = { error: "Unsupported tool" };
           }
