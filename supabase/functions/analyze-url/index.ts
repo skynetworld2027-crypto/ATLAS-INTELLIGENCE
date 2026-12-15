@@ -203,7 +203,8 @@ Deno.serve(async (req: Request) => {
       risk_level: riskLevel,
       heuristic_score: Math.min(score, 100),
       signals,
-      dns: { A: a, AAAA: aaaa, MX: mx, NS: ns },\n      rdap,
+      dns: { A: a, AAAA: aaaa, MX: mx, NS: ns },
+      rdap,
       limitations: [
         "Passive DNS and hostname heuristics only; no HTTP request was sent to the submitted host.",
         "RDAP registration data is best-effort and may be redacted or unavailable; no commercial threat-intelligence or Safe Browsing feed is connected yet.",
