@@ -189,7 +189,7 @@ function App() {
           {tab==='investigations'&&<InvestigationCenter session={session} language={language} busy={busy} setBusy={setBusy} setNotice={setNotice}/>}
           {tab==='sources'&&<PublicSourceSearch session={session} language={language} />}
           {tab==='map'&&<MapExplorer/>}
-          {tab==='assistant'&&<AtlasAssistant session={session} language={language}/ >}
+          {tab==='assistant'&&<AtlasAssistant session={session} language={language} />}
           <footer className="footer"><span>© 2026 ATLAS INTELLIGENCE</span><span><ShieldCheck size={13}/> {t.disclaimer}</span><a href="https://github.com/skynetworld2027-crypto/ATLAS-INTELLIGENCE" target="_blank" rel="noreferrer">Repository <ArrowUpRight size={12}/></a></footer>
         </div>
       </main>
