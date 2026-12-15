@@ -36,4 +36,4 @@
 .risk-pill.high,.risk-pill.critical{background:rgba(235,85,85,.15);color:#ff9292}
 .risk-pill.medium{background:rgba(235,170,60,.15);color:#f0c16e}
 .risk-pill.low{background:rgba(60,180,130,.15);color:#74d9ae}
-@media(max-width:900px){.case-layout{grid-template-columns:1fr}.case-form,.compact-form{grid-template-columns:1fr}.case-create,.case-detail-head,.case-detail-section{padding:16px}.case-row{padding:10px 7px}}
+@media(max-width:900px){.case-layout{grid-template-columns:1fr}.case-form,.compact-form{grid-template-columns:1fr}.case-create,.case-detail-head,.case-detail-section{padding:16px}.case-row{padding:10px 7px}.analysis-form{flex-wrap:wrap}.analysis-case-select{width:100%;max-width:none;min-height:44px}.search-field{width:100%;flex:1 1 100%}.analysis-form>.primary{width:100%;min-height:44px}}
