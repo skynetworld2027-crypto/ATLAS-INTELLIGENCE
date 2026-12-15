@@ -4,6 +4,7 @@ import { Activity, ArrowUpRight, Bell, BookOpen, ChevronDown, CircleHelp, Compas
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 import InvestigationCenter from './InvestigationCenter'
 import MapExplorer from './MapExplorer'
+import PublicSourceSearch from './PublicSourceSearch'
 
 type Language = 'ar' | 'fr' | 'en'
 type Tab = 'overview' | 'investigations' | 'sources' | 'map'
@@ -168,7 +169,7 @@ function App() {
           <section className="lower-grid"><article className="panel activity-panel"><div className="section-head"><div><h2>{t.recent}</h2><p>{t.recentSub}</p></div><button type="button" className="subtle-button" onClick={()=>setTab('investigations')}>{t.investigations} <ArrowUpRight size={14}/></button></div><div className="empty-state"><div className="empty-icon"><Database size={22}/></div><b>{t.noResults}</b><span>Connect a provider to enrich public-source records.</span></div></article><article className="panel map-panel"><div className="section-head"><div><h2>{t.mapTitle}</h2><p>{t.mapSub}</p></div><MapPinned size={19}/></div><button type="button" className="map-art map-open" onClick={()=>setTab('map')}><Globe2 size={30}/><span>{t.mapOpen}</span><ArrowUpRight size={16}/></button><div className="map-legend"><span>{t.mapOpen}</span><span>OpenStreetMap · no live location feed</span></div></article></section>
           </>}
           {tab==='investigations'&&<InvestigationCenter session={session} language={language} busy={busy} setBusy={setBusy} setNotice={setNotice}/>}
-          {tab==='sources'&&<section className="panel empty-page"><div className="empty-icon"><BookOpen size={25}/></div><h2>{t.sources}</h2><p>Save public articles, official releases, and reference links to an investigation.</p></section>}
+          {tab==='sources'&&<PublicSourceSearch session={session} language={language}/ >}
           {tab==='map'&&<MapExplorer/>}
           <footer className="footer"><span>© 2026 ATLAS INTELLIGENCE</span><span><ShieldCheck size={13}/> {t.disclaimer}</span><a href="https://github.com/skynetworld2027-crypto/ATLAS-INTELLIGENCE" target="_blank" rel="noreferrer">Repository <ArrowUpRight size={12}/></a></footer>
         </div>
