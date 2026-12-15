@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { BookOpen, Compass, Database, FileText, Signal, ArrowUpRight } from 'lucide-react'
+import { BookOpen, Compass, Database, FileText, Signal, ArrowUpRight, GitBranch, RefreshCw } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
 type Language = 'ar' | 'fr' | 'en'
@@ -20,7 +20,7 @@ const messages = {
     choose: 'اختر تحقيقاً', chooseHint: 'ستظهر هنا المؤشرات والمصادر المرتبطة بالتحقيق.',
     file: 'ملف التحقيق', noObjective: 'لا يوجد وصف محدد لهذا التحقيق.', saveReport: 'حفظ تقرير التحقيق',
     indicators: 'المؤشرات الرقمية', indicatorsHint: 'نطاقات وروابط وعناوين IP وبصمات رقمية عامة.',
-    analyses: 'سجل التحليلات', analysesHint: 'نتائج فحص النطاقات السلبية المحفوظة في هذا التحقيق.', noAnalyses: 'لا توجد نتائج تحليل مسجلة لهذا التحقيق بعد.',
+    correlations: 'الروابط الذكية بين المؤشرات', runCorrelation: 'اكتشاف العلاقات', noCorrelations: 'لم يتم اكتشاف روابط مؤكدة بعد. شغّل محرك الربط لتحليل مؤشرات هذا التحقيق.', correlationHint: 'يربط المحرك المؤشرات المتطابقة والنطاقات المشتركة مع إظهار الأدلة.', confidence: 'درجة الثقة', evidence: 'مراجع الأدلة', analyses: 'سجل التحليلات', analysesHint: 'نتائج فحص النطاقات السلبية المحفوظة في هذا التحقيق.', noAnalyses: 'لا توجد نتائج تحليل مسجلة لهذا التحقيق بعد.',
     indicatorValue: 'قيمة المؤشر', add: 'إضافة', noIndicators: 'لم تتم إضافة مؤشرات لهذا التحقيق.',
     sources: 'المصادر المفتوحة', sourcesHint: 'روابط المقالات والبيانات الرسمية العامة.',
     sourceName: 'اسم المصدر', sourceUrl: 'https://example.com/article', saveSource: 'حفظ المصدر',
@@ -39,7 +39,7 @@ const messages = {
     choose: 'Sélectionner une enquête', chooseHint: 'Les indicateurs et les sources associés apparaîtront ici.',
     file: 'DOSSIER D’ENQUÊTE', noObjective: 'Aucune description fournie.', saveReport: 'Enregistrer le rapport',
     indicators: 'Indicateurs numériques', indicatorsHint: 'Domaines, URL, adresses IP et empreintes numériques publiques.',
-    analyses: 'Historique des analyses', analysesHint: 'Évaluations passives des domaines enregistrées dans cette enquête.', noAnalyses: 'Aucun résultat d’analyse enregistré pour le moment.',
+    correlations: 'Corrélations entre indicateurs', runCorrelation: 'Détecter les relations', noCorrelations: 'Aucune relation détectée. Lancez le moteur sur les indicateurs de cette enquête.', correlationHint: 'Relie les valeurs identiques et les hôtes communs avec leurs éléments de preuve.', confidence: 'Confiance', evidence: 'Références des preuves', analyses: 'Historique des analyses', analysesHint: 'Évaluations passives des domaines enregistrées dans cette enquête.', noAnalyses: 'Aucun résultat d’analyse enregistré pour le moment.',
     indicatorValue: 'Valeur de l’indicateur', add: 'Ajouter', noIndicators: 'Aucun indicateur dans cette enquête.',
     sources: 'Sources ouvertes', sourcesHint: 'Liens vers des articles et des publications officielles publiques.',
     sourceName: 'Nom de la source', sourceUrl: 'https://example.com/article', saveSource: 'Enregistrer la source',
@@ -58,7 +58,7 @@ const messages = {
     choose: 'Select an investigation', chooseHint: 'Indicators and sources linked to this case will appear here.',
     file: 'INVESTIGATION FILE', noObjective: 'No objective provided.', saveReport: 'Save investigation report',
     indicators: 'Digital indicators', indicatorsHint: 'Domains, URLs, IP addresses, and public digital fingerprints.',
-    analyses: 'Analysis history', analysesHint: 'Passive domain assessments saved to this investigation.', noAnalyses: 'No analysis results have been recorded yet.',
+    correlations: 'Indicator correlations', runCorrelation: 'Run correlation engine', noCorrelations: 'No relationships found yet. Run the engine against this investigation’s indicators.', correlationHint: 'Connects matching values and shared hosts while preserving evidence references.', confidence: 'Confidence', evidence: 'Evidence references', analyses: 'Analysis history', analysesHint: 'Passive domain assessments saved to this investigation.', noAnalyses: 'No analysis results have been recorded yet.',
     indicatorValue: 'Indicator value', add: 'Add', noIndicators: 'No indicators have been added to this investigation.',
     sources: 'Open sources', sourcesHint: 'Links to public articles and official publications.',
     sourceName: 'Source name', sourceUrl: 'https://example.com/article', saveSource: 'Save source',
@@ -78,7 +78,7 @@ export default function InvestigationCenter({ session, language = 'ar', busy, se
   const [selected, setSelected] = useState<any>(null)
   const [indicators, setIndicators] = useState<any[]>([])
   const [sources, setSources] = useState<any[]>([])
-  const [analysisResults, setAnalysisResults] = useState<any[]>([])
+  const [analysisResults, setAnalysisResults] = useState<any[]>([])\n  const [correlations, setCorrelations] = useState<any[]>([])\n  const [correlationBusy, setCorrelationBusy] = useState(false)
   const [title, setTitle] = useState('')
   const [objective, setObjective] = useState('')
   const [indicatorType, setIndicatorType] = useState('domain')
@@ -100,17 +100,17 @@ export default function InvestigationCenter({ session, language = 'ar', busy, se
   }, [session?.user?.id])
 
   useEffect(() => {
-    if (!supabase || !selected?.id) { setIndicators([]); setSources([]); setAnalysisResults([]); return }
+    if (!supabase || !selected?.id) { setIndicators([]); setSources([]); setAnalysisResults([]); setCorrelations([]); return }
     let active = true
     Promise.all([
       supabase.from('indicators').select('id,indicator_type,indicator_value,risk_level,created_at').eq('investigation_id', selected.id).order('created_at', { ascending: false }),
       supabase.from('source_records').select('id,source_name,source_url,source_type,captured_at').eq('investigation_id', selected.id).order('captured_at', { ascending: false }),
-      supabase.from('analysis_results').select('id,result_type,risk_level,source_url,evidence,created_at').eq('investigation_id', selected.id).order('created_at', { ascending: false }),
-    ]).then(([i, s, a]) => {
+      supabase.from('analysis_results').select('id,result_type,risk_level,source_url,evidence,created_at').eq('investigation_id', selected.id).order('created_at', { ascending: false }),\n      supabase.from('indicator_relationships').select('id,left_indicator_id,right_indicator_id,relationship_type,confidence,explanation,evidence,created_at').eq('investigation_id', selected.id).order('confidence', { ascending: false }),
+    ]).then(([i, s, a, r]) => {
       if (!active) return
       if (i.error) setNotice(i.error.message); else setIndicators(i.data ?? [])
       if (s.error) setNotice(s.error.message); else setSources(s.data ?? [])
-      if (a.error) setNotice(a.error.message); else setAnalysisResults(a.data ?? [])
+      if (a.error) setNotice(a.error.message); else setAnalysisResults(a.data ?? [])\n      if (r.error) setNotice(r.error.message); else setCorrelations(r.data ?? [])
     })
     return () => { active = false }
   }, [selected?.id])
@@ -139,6 +139,16 @@ export default function InvestigationCenter({ session, language = 'ar', busy, se
     setBusy(false)
     if (error) { setNotice(error.message); return }
     setIndicators(current => [data, ...current]); setIndicatorValue(''); setNotice(t.indicatorAdded)
+  }
+
+  async function runCorrelation() {
+    if (!supabase || !selected?.id) return
+    setCorrelationBusy(true); setNotice('')
+    const { data, error } = await supabase.functions.invoke('correlation-engine', { body: { investigation_id: selected.id } })
+    setCorrelationBusy(false)
+    if (error || !data?.ok) { setNotice(error?.message || data?.error || 'Correlation engine failed.'); return }
+    setCorrelations(data.relationships ?? [])
+    setNotice(`${data.relationships_found ?? 0} relationships evaluated across ${data.scanned_indicators ?? 0} indicators.`)
   }
 
   async function addSource(event: FormEvent) {
@@ -200,6 +210,22 @@ export default function InvestigationCenter({ session, language = 'ar', busy, se
           <div className="panel case-detail-section"><div className="section-head"><div><h2>{t.indicators}</h2><p>{t.indicatorsHint}</p></div><Signal size={18}/></div>
             <form className="case-form compact-form" onSubmit={addIndicator}><select value={indicatorType} onChange={e => setIndicatorType(e.target.value)} aria-label={t.indicators}>{(['domain','url','ip','email','hash','keyword','other'] as const).map(type => <option key={type} value={type}>{indicatorLabel(type)}</option>)}</select><input required value={indicatorValue} onChange={e => setIndicatorValue(e.target.value)} placeholder={t.indicatorValue} aria-label={t.indicatorValue}/><button className="primary" disabled={busy}>{t.add}</button></form>
             {indicators.length === 0 ? <p className="muted-note">{t.noIndicators}</p> : <div className="record-list">{indicators.map(item => <div className="record-row" key={item.id}><span className="record-type">{indicatorLabel(item.indicator_type)}</span><b>{item.indicator_value}</b><span className={'risk-pill ' + item.risk_level}>{item.risk_level}</span></div>)}</div>}
+          </div>
+          <div className="panel case-detail-section">
+            <div className="section-head"><div><h2>{t.correlations}</h2><p>{t.correlationHint}</p></div><GitBranch size={18}/></div>
+            <div className="correlation-toolbar"><span className="muted-note">{correlations.length} {t.correlations}</span><button type="button" className="primary" onClick={runCorrelation} disabled={busy || correlationBusy || indicators.length < 2}><RefreshCw size={15}/> {correlationBusy ? '…' : t.runCorrelation}</button></div>
+            {correlations.length === 0 ? <p className="muted-note">{t.noCorrelations}</p> : <div className="record-list">{correlations.map(item => {
+              const left = indicators.find(row => row.id === item.left_indicator_id)
+              const right = indicators.find(row => row.id === item.right_indicator_id)
+              const sourceCount = item.evidence?.source_record_ids?.length ?? 0
+              const analysisCount = item.evidence?.analysis_result_ids?.length ?? 0
+              return <div className="record-row correlation-row" key={item.id}>
+                <div className="correlation-pair"><b>{left?.indicator_value ?? item.left_indicator_id}</b><GitBranch size={14}/><b>{right?.indicator_value ?? item.right_indicator_id}</b></div>
+                <span className="record-type">{item.relationship_type.replaceAll('_',' ')}</span>
+                <span className="risk-pill medium">{Math.round(Number(item.confidence))}% {t.confidence}</span>
+                <small>{item.explanation} · {t.evidence}: {sourceCount} sources, {analysisCount} analyses</small>
+              </div>
+            })}</div>}
           </div>
           <div className="panel case-detail-section"><div className="section-head"><div><h2>{t.analyses}</h2><p>{t.analysesHint}</p></div><Signal size={18}/></div>
             {analysisResults.length === 0 ? <p className="muted-note">{t.noAnalyses}</p> : <div className="record-list">{analysisResults.map(item => <div className="record-row source-record" key={item.id}><span className="record-type">{item.result_type}</span><b>{item.source_url || '—'}</b><span className={'risk-pill ' + (item.risk_level || 'unknown')}>{item.risk_level || 'unknown'}</span><small>{new Date(item.created_at).toLocaleString(language === 'ar' ? 'ar-DZ' : language === 'fr' ? 'fr-FR' : 'en-US')}</small></div>)}</div>}
