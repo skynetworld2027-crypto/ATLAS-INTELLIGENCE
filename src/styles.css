@@ -37,3 +37,13 @@
 .risk-pill.medium{background:rgba(235,170,60,.15);color:#f0c16e}
 .risk-pill.low{background:rgba(60,180,130,.15);color:#74d9ae}
 @media(max-width:900px){.case-layout{grid-template-columns:1fr}.case-form,.compact-form{grid-template-columns:1fr}.case-create,.case-detail-head,.case-detail-section{padding:16px}.case-row{padding:10px 7px}.analysis-form{flex-wrap:wrap}.analysis-case-select{width:100%;max-width:none;min-height:44px}.search-field{width:100%;flex:1 1 100%}.analysis-form>.primary{width:100%;min-height:44px}}
+
+
+/* Investigation correlation engine */
+.correlation-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 14px}
+.correlation-row{align-items:flex-start;flex-wrap:wrap;gap:10px}
+.correlation-pair{display:flex;align-items:center;gap:9px;flex:1 1 100%;min-width:0;overflow-wrap:anywhere}
+.correlation-pair b{font-size:13px;overflow-wrap:anywhere}
+.correlation-pair svg{flex:none;color:var(--accent,#8b9cfb)}
+.correlation-row small{flex:1 1 100%;white-space:normal;line-height:1.6;color:var(--muted,#94a3b8)}
+@media(max-width:700px){.correlation-toolbar{align-items:stretch;flex-direction:column}.correlation-toolbar .primary{width:100%;justify-content:center}.correlation-row{padding:12px;}}
