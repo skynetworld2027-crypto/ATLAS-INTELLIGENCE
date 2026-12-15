@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Activity, AlertTriangle, ArrowUpRight, Bell, BookOpen, ChevronDown, CircleHelp, Compass, Database, Globe2, Languages, LayoutDashboard, LockKeyhole, LogOut, MapPinned, Menu, Search, ShieldCheck, ShieldAlert, Signal, SlidersHorizontal, Sparkles, UserRound, X } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 import InvestigationCenter from './InvestigationCenter'
+import MapExplorer from './MapExplorer'
 
 type Language = 'ar' | 'fr' | 'en'
 type Tab = 'overview' | 'investigations' | 'sources' | 'map'
@@ -168,7 +169,7 @@ function App() {
           </>}
           {tab==='investigations'&&<InvestigationCenter session={session} language={language} busy={busy} setBusy={setBusy} setNotice={setNotice}/>}
           {tab==='sources'&&<section className="panel empty-page"><div className="empty-icon"><BookOpen size={25}/></div><h2>{t.sources}</h2><p>Save public articles, official releases, and reference links to an investigation.</p></section>}
-          {tab==='map'&&<section className="panel map-expanded"><div className="section-head"><div><h2>{t.mapTitle}</h2><p>{t.mapSub}</p></div><Globe2/></div><div className="map-art large"><div className="map-grid"/><div className="continent continent-one"/><div className="continent continent-two"/><div className="continent continent-three"/><span className="map-point point-one"/><span className="map-point point-two"/><span className="map-point point-three"/><div className="map-center"><Globe2 size={42}/><span>GLOBAL VIEW</span></div></div><p className="map-note"><AlertTriangle size={15}/> {t.disclaimer}</p></section>}
+          {tab==='map'&&<MapExplorer/>}}
           <footer className="footer"><span>© 2026 ATLAS INTELLIGENCE</span><span><ShieldCheck size={13}/> {t.disclaimer}</span><a href="https://github.com/skynetworld2027-crypto/ATLAS-INTELLIGENCE" target="_blank" rel="noreferrer">Repository <ArrowUpRight size={12}/></a></footer>
         </div>
       </main>
