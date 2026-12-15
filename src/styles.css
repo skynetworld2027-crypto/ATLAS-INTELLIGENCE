@@ -47,3 +47,7 @@
 .correlation-pair svg{flex:none;color:var(--accent,#8b9cfb)}
 .correlation-row small{flex:1 1 100%;white-space:normal;line-height:1.6;color:var(--muted,#94a3b8)}
 @media(max-width:700px){.correlation-toolbar{align-items:stretch;flex-direction:column}.correlation-toolbar .primary{width:100%;justify-content:center}.correlation-row{padding:12px;}}
+
+.map-open{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;color:#a9d6df;cursor:pointer;background:linear-gradient(135deg,#17334b,#101d2d);font:inherit;transition:border-color .2s,transform .2s}
+.map-open:hover{border-color:#5d9ca8;transform:translateY(-1px)}
+.map-open:focus-visible{outline:2px solid #7ddcc5;outline-offset:3px}
