@@ -4,7 +4,8 @@ import { Activity, ArrowUpRight, Bell, BookOpen, Bot, ChevronDown, CircleHelp, C
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 import InvestigationCenter from './InvestigationCenter'
 import MapExplorer from './MapExplorer'
-import PublicSourceSearch from './PublicSourceSearch'\nimport AtlasAssistant from './AtlasAssistant'
+import PublicSourceSearch from './PublicSourceSearch'
+import AtlasAssistant from './AtlasAssistant'
 
 type Language = 'ar' | 'fr' | 'en'
 type Tab = 'overview' | 'investigations' | 'sources' | 'map' | 'assistant'
@@ -17,7 +18,8 @@ const nav: { id: Tab; icon: typeof LayoutDashboard; key: 'overview'|'investigati
   { id:'overview', icon:LayoutDashboard, key:'overview' },
   { id:'investigations', icon:Compass, key:'investigations' },
   { id:'sources', icon:BookOpen, key:'sources' },
-  { id:'map', icon:MapPinned, key:'map' },\n  { id:'assistant', icon:Bot, key:'assistant' },
+  { id:'map', icon:MapPinned, key:'map' },
+  { id:'assistant', icon:Bot, key:'assistant' },
 ]
 const metrics = [
   { key:'cases', value:'08', delta:'+2 this week', icon:Compass, tone:'blue' },
@@ -186,7 +188,8 @@ function App() {
           </>}
           {tab==='investigations'&&<InvestigationCenter session={session} language={language} busy={busy} setBusy={setBusy} setNotice={setNotice}/>}
           {tab==='sources'&&<PublicSourceSearch session={session} language={language} />}
-          {tab==='map'&&<MapExplorer/>}\n          {tab==='assistant'&&<AtlasAssistant session={session} language={language}/ >}
+          {tab==='map'&&<MapExplorer/>}
+          {tab==='assistant'&&<AtlasAssistant session={session} language={language}/ >}
           <footer className="footer"><span>© 2026 ATLAS INTELLIGENCE</span><span><ShieldCheck size={13}/> {t.disclaimer}</span><a href="https://github.com/skynetworld2027-crypto/ATLAS-INTELLIGENCE" target="_blank" rel="noreferrer">Repository <ArrowUpRight size={12}/></a></footer>
         </div>
       </main>
