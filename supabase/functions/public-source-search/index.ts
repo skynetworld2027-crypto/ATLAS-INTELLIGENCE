@@ -10,16 +10,6 @@ const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: cors });
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-function parseDate(value: unknown): string | null {
-  if (typeof value !== "string" || !/^\d{8}T\d{6}Z$/.test(value)) return null;
-  const iso = value.replace(
-    /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/,
-    "$1-$2-$3T$4:$5:$6Z",
-  );
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? null : date.toISOString();
-}
-
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({ ok: false, error: "Method not allowed" }, 405);
@@ -92,8 +82,8 @@ Deno.serve(async (req: Request) => {
           title: String(a.title).slice(0, 500),
           url: parsed.toString(),
           domain: String(a.domain ?? parsed.hostname).slice(0, 255),
-          excerpt: typeof a.seendate === "string" ? `Indexed by GDELT · ${a.seendate}` : "Indexed by GDELT",
-          published_at: parseDate(a.seendate),
+          excerpt: typeof a.seendate === "string" ? `Indexed by GDELT · Seen ${a.seendate}` : "Indexed by GDELT",
+          published_at: null,
           language: typeof a.language === "string" ? a.language.slice(0, 20) : null,
           source_country: typeof a.sourcecountry === "string" ? a.sourcecountry.slice(0, 80) : null,
         };
