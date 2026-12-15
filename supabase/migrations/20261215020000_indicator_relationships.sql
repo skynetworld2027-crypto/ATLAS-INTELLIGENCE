@@ -17,12 +17,12 @@ create index if not exists indicator_relationships_left_idx on public.indicator_
 create index if not exists indicator_relationships_right_idx on public.indicator_relationships(right_indicator_id);
 alter table public.indicator_relationships enable row level security;
 grant select, insert, update, delete on public.indicator_relationships to authenticated;
-create policy "indicator_relationships_select_owned" on public.indicator_relationships for select to authenticated
+drop policy if exists "indicator_relationships_select_owned" on public.indicator_relationships;\ncreate policy "indicator_relationships_select_owned" on public.indicator_relationships for select to authenticated
 using (owner_id = (select auth.uid()) and exists (select 1 from public.investigations i where i.id = investigation_id and i.owner_id = (select auth.uid())));
-create policy "indicator_relationships_insert_owned" on public.indicator_relationships for insert to authenticated
+drop policy if exists "indicator_relationships_insert_owned" on public.indicator_relationships;\ncreate policy "indicator_relationships_insert_owned" on public.indicator_relationships for insert to authenticated
 with check (owner_id = (select auth.uid()) and exists (select 1 from public.investigations i where i.id = investigation_id and i.owner_id = (select auth.uid())) and exists (select 1 from public.indicators a where a.id = left_indicator_id and a.investigation_id = investigation_id and a.owner_id = (select auth.uid())) and exists (select 1 from public.indicators b where b.id = right_indicator_id and b.investigation_id = investigation_id and b.owner_id = (select auth.uid())));
-create policy "indicator_relationships_update_owned" on public.indicator_relationships for update to authenticated
+drop policy if exists "indicator_relationships_update_owned" on public.indicator_relationships;\ncreate policy "indicator_relationships_update_owned" on public.indicator_relationships for update to authenticated
 using (owner_id = (select auth.uid()) and exists (select 1 from public.investigations i where i.id = investigation_id and i.owner_id = (select auth.uid())))
 with check (owner_id = (select auth.uid()) and exists (select 1 from public.investigations i where i.id = investigation_id and i.owner_id = (select auth.uid())) and exists (select 1 from public.indicators a where a.id = left_indicator_id and a.investigation_id = investigation_id and a.owner_id = (select auth.uid())) and exists (select 1 from public.indicators b where b.id = right_indicator_id and b.investigation_id = investigation_id and b.owner_id = (select auth.uid())));
-create policy "indicator_relationships_delete_owned" on public.indicator_relationships for delete to authenticated
+drop policy if exists "indicator_relationships_delete_owned" on public.indicator_relationships;\ncreate policy "indicator_relationships_delete_owned" on public.indicator_relationships for delete to authenticated
 using (owner_id = (select auth.uid()) and exists (select 1 from public.investigations i where i.id = investigation_id and i.owner_id = (select auth.uid())));
