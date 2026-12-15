@@ -65,7 +65,6 @@ Deno.serve(async (req: Request) => {
       return reply({ error: "Provide a URL or domain (maximum 2048 characters)" }, 400);
     }
     const raw = body.url.trim();
-    if (!raw || /[\\u0000-\\u001f\\u007f]/.test(raw)) return reply({ error: "Invalid input" }, 400);
 
     const investigationId = typeof body.investigation_id === "string" ? body.investigation_id : "";
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(investigationId)) {
