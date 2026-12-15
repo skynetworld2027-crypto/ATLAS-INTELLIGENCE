@@ -74,6 +74,14 @@ const messages = {
 
 export default function InvestigationCenter({ session, language = 'ar', busy, setBusy, setNotice }: Props) {
   const t = messages[language]
+  async function audit(action: string, resourceType: string, resourceId?: string, metadata: Record<string, unknown> = {}) {
+    if (!supabase || !session?.user?.id) return
+    const { error } = await supabase.from('audit_logs').insert({
+      owner_id: session.user.id, action, resource_type: resourceType,
+      resource_id: resourceId ?? null, metadata
+    })
+    if (error) console.warn('Audit event could not be saved', error.message)
+  }
   const [cases, setCases] = useState<any[]>([])
   const [selected, setSelected] = useState<any>(null)
   const [indicators, setIndicators] = useState<any[]>([])
@@ -130,6 +138,7 @@ export default function InvestigationCenter({ session, language = 'ar', busy, se
     if (error) { setNotice(error.message); return }
     setCases(current => [data, ...current]); setSelected(data); setTitle(''); setObjective('')
     setNotice(t.created)
+    await audit('investigation_created', 'investigation', data.id, { title: data.title })
   }
 
   async function addIndicator(event: FormEvent) {
@@ -143,6 +152,7 @@ export default function InvestigationCenter({ session, language = 'ar', busy, se
     setBusy(false)
     if (error) { setNotice(error.message); return }
     setIndicators(current => [data, ...current]); setIndicatorValue(''); setNotice(t.indicatorAdded)
+    await audit('indicator_added', 'indicator', data.id, { investigation_id: selected.id, indicator_type: data.indicator_type })
   }
 
   async function runCorrelation() {
@@ -153,6 +163,7 @@ export default function InvestigationCenter({ session, language = 'ar', busy, se
     if (error || !data?.ok) { setNotice(error?.message || data?.error || 'Correlation engine failed.'); return }
     setCorrelations(data.relationships ?? [])
     setNotice(`${data.relationships_found ?? 0} relationships evaluated across ${data.scanned_indicators ?? 0} indicators.`)
+    await audit('indicator_correlation_completed', 'investigation', selected.id, { scanned_indicators: data.scanned_indicators ?? 0, relationships_found: data.relationships_found ?? 0 })
   }
 
   async function addSource(event: FormEvent) {
@@ -170,6 +181,7 @@ export default function InvestigationCenter({ session, language = 'ar', busy, se
     setBusy(false)
     if (error) { setNotice(error.message); return }
     setSources(current => [data, ...current]); setSourceName(''); setSourceUrl(''); setNotice(t.sourceAdded)
+    await audit('source_saved', 'source_record', data.id, { investigation_id: selected.id, source_name: data.source_name })
   }
 
   async function saveReport() {
@@ -186,6 +198,7 @@ export default function InvestigationCenter({ session, language = 'ar', busy, se
     })
     setBusy(false)
     setNotice(error ? error.message : t.reportSaved)
+    if (!error) await audit('report_saved', 'investigation', selected.id, { title: t.reportTitle + selected.title })
   }
 
   const statusLabel = (status: string) => t[status as keyof typeof t] || status
